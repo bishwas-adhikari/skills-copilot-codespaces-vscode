@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flexwork - Platform Management</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+      (function() {
+        const theme = localStorage.getItem('flexwork_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        .admin-layout { display: grid; grid-template-columns: 280px 1fr; min-height: 100vh; padding-top: 80px; }
+        .admin-sidebar { background: hsla(var(--h-surface), var(--s-surface), var(--l-surface), 0.8); border-right: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.1); padding: 2rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; backdrop-filter: blur(20px); }
+        .admin-nav-item { padding: 0.85rem 1rem; border-radius: var(--radius-md); cursor: pointer; color: hsl(var(--h-text-muted), var(--s-text-muted), var(--l-text-muted)); font-weight: 600; transition: 0.2s; display: flex; align-items: center; gap: 10px; }
+        .admin-nav-item:hover, .admin-nav-item.active { background: hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.1); color: hsl(var(--h-primary), var(--s-primary), var(--l-primary)); }
+        .admin-content { padding: 3rem; }
+        .data-table { width: 100%; border-collapse: collapse; margin-top: 2rem; background: hsla(var(--h-surface), var(--s-surface), var(--l-surface), 0.4); border-radius: var(--radius-lg); overflow: hidden; border: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.05); }
+        .data-table th { text-align: left; padding: 1.25rem; background: hsla(var(--h-text), var(--s-text), var(--l-text), 0.05); color: hsl(var(--h-text-muted), var(--s-text-muted), var(--l-text-muted)); font-weight: 600; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px; }
+        .data-table td { padding: 1.25rem; border-bottom: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.05); }
+        .admin-section { display: none; }
+        .admin-section.active { display: block; animation: fadeIn 0.3s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Progress Bar Styles */
+        .progress-wrapper { width: 100%; max-width: 120px; background: hsla(var(--h-text), var(--s-text), var(--l-text), 0.1); border-radius: 10px; height: 6px; overflow: hidden; position: relative; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, hsl(var(--h-primary), var(--s-primary), var(--l-primary)), hsl(var(--h-secondary), var(--s-secondary), var(--l-secondary))); border-radius: 10px; transition: width 0.5s ease; }
+
+        /* Modal Styles */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(8px); display: none; place-items: center; z-index: 2000; padding: 2rem; }
+        .modal-overlay.active { display: grid; }
+        .modal-card { width: 100%; max-width: 700px; max-height: 90vh; overflow-y: auto; }
+        .image-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 1rem; margin-top: 1rem; }
+        .gallery-item { border-radius: 12px; overflow: hidden; border: 2px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.1); transition: 0.3s; cursor: pointer; }
+        .gallery-item:hover { transform: scale(1.05); border-color: hsl(var(--h-primary), var(--s-primary), var(--l-primary)); }
+        .gallery-item img { width: 100%; height: 100px; object-fit: cover; display: block; }
+    </style>
+</head>
+    <!-- PASSWORD GATE -->
+    <div id="password-gate" style="position:fixed;inset:0;background:linear-gradient(135deg, hsl(var(--h-bg), var(--s-bg), var(--l-bg)) 0%, hsla(var(--h-primary), var(--s-primary), 15%, 1) 100%);display:flex;align-items:center;justify-content:center;z-index:99999;">
+        <div class="glass-card" style="width:100%;max-width:400px;padding:3rem;text-align:center;">
+            <div style="display:inline-flex;justify-content:center;align-items:center;width:60px;height:60px;background:hsla(var(--h-primary),var(--s-primary),var(--l-primary),0.1);border-radius:50%;color:hsl(var(--h-primary),var(--s-primary),var(--l-primary));margin-bottom:1rem;">
+                <i data-lucide="shield-alert" style="width:30px;height:30px;"></i>
+            </div>
+            <h1 style="font-size:1.5rem;margin-bottom:0.5rem;">Management Access</h1>
+            <p style="opacity:0.6;font-size:0.9rem;margin-bottom:1.5rem;">Enter management clearance password.</p>
+            <input type="password" id="gate-pass" style="width:100%;padding:1rem;text-align:center;letter-spacing:4px;font-size:1.2rem;border-radius:14px;border:1px solid hsla(var(--h-text),var(--s-text),var(--l-text),0.1);background:hsla(var(--h-text),var(--s-text),var(--l-text),0.03);outline:none;font-family:inherit;" placeholder="••••••••" autofocus>
+            <button onclick="checkGatePass()" style="width:100%;margin-top:1rem;padding:1rem;background:hsl(var(--h-primary),var(--s-primary),var(--l-primary));color:white;border:none;border-radius:14px;font-weight:800;font-size:1rem;cursor:pointer;">Authenticate</button>
+            <p id="gate-error" style="color:#ef4444;font-size:0.85rem;margin-top:1rem;display:none;">Invalid password. Access denied.</p>
+        </div>
+    </div>
+
+    <nav class="navbar" style="display:none;" id="main-nav">
+        <div class="nav-container">
+            <a href="#" onclick="window.handleLogout(); return false;" class="logo" style="display: flex; align-items: center; gap: 8px;">
+                <img src="images/logo.png" alt="FW Logo" style="height: 38px;"> Flexwork.
+            </a>
+            <div class="nav-links"></div>
+            <div class="nav-controls">
+                <button id="theme-toggle" class="btn btn-icon"><i data-lucide="moon" style="width: 20px;"></i></button>
+                <div id="user-display" style="font-weight: 600; margin-left: 10px;"></div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="admin-layout">
+        <aside class="admin-sidebar">
+            <div class="admin-nav-item active" id="nav-users" onclick="switchSection('users', this)"><i data-lucide="users"></i> <span>User Management</span></div>
+            <div class="admin-nav-item" onclick="switchSection('jobs', this)"><i data-lucide="briefcase"></i> <span>Job Moderation</span></div>
+            <div class="admin-nav-item" onclick="switchSection('post', this)"><i data-lucide="plus-circle"></i> <span>Post Opportunity</span></div>
+        </aside>
+
+        <main class="admin-content">
+            <!-- User Management Section -->
+            <section id="users-section" class="admin-section active">
+                <div style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: flex-end;">
+                    <div>
+                        <h1 style="font-size: 2.2rem; letter-spacing: -1px;" data-i18n="manage_title">Platform Management</h1>
+                        <p style="color: hsl(var(--h-text-muted), var(--s-text-muted), var(--l-text-muted));" data-i18n="manage_desc">Monitor and verify all platform participants.</p>
+                    </div>
+                    <div style="position: relative; display: flex; gap: 1rem;">
+                        <button class="btn btn-primary" onclick="openAddUserModal()" style="white-space: nowrap; border-radius: 12px; font-weight: 800;"><i data-lucide="user-plus" style="width: 18px;"></i> Add Account</button>
+                        <div style="position: relative;">
+                            <input type="text" id="user-search" placeholder="Search name or email..." class="form-input" style="padding-left: 2.5rem; width: 300px; margin: 0;">
+                            <i data-lucide="search" style="position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); opacity: 0.3; width: 18px;"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="glass-card" style="padding: 0; overflow: hidden;">
+                    <table class="data-table" style="margin: 0; border: none;">
+                        <thead>
+                            <tr>
+                                <th>Name / Email</th>
+                                <th>Role</th>
+                                <th>Activity Insight</th>
+                                <th>Verification</th>
+                                <th style="text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Job Moderation Section -->
+            <section id="jobs-section" class="admin-section">
+                <div style="margin-bottom: 2rem;">
+                    <h1 style="font-size: 2.2rem; letter-spacing: -1px;">Job Moderation</h1>
+                    <p style="color: hsl(var(--h-text-muted), var(--s-text-muted), var(--l-text-muted));">Approve or remove job listings.</p>
+                </div>
+                
+                <div class="glass-card" style="padding: 0; overflow: hidden;">
+                    <table class="data-table" style="margin: 0; border: none;">
+                        <thead>
+                            <tr>
+                                <th>Project Name</th>
+                                <th>Classification</th>
+                                <th>Budget</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="jobs-tbody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Post Opportunity Section -->
+            <section id="post-section" class="admin-section">
+                <div style="margin-bottom: 2rem;">
+                    <h1 style="font-size: 2.2rem; letter-spacing: -1px;">Post Opportunity</h1>
+                    <p style="color: hsl(var(--h-text-muted), var(--s-text-muted), var(--l-text-muted));">Post a Freelance, Internship, or Job on behalf of a verified company.</p>
+                </div>
+
+                <div class="glass-card" style="padding: 2.5rem;">
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 800; text-transform: uppercase; font-size: 0.75rem;">Post As Company</label>
+                        <select id="post-behalf-company" class="form-input">
+                            <option value="">-- Select Verified Company --</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 800; text-transform: uppercase; font-size: 0.75rem;">Opportunity Type</label>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                            <button class="btn btn-outline post-type-btn active" id="mgt-tier-freelance" onclick="setMgtPostType(this, 'freelance')" style="font-size: 0.8rem; font-weight: 800; padding: 1rem;">FREELANCE</button>
+                            <button class="btn btn-outline post-type-btn" id="mgt-tier-intern" onclick="setMgtPostType(this, 'intern')" style="font-size: 0.8rem; font-weight: 800; padding: 1rem;">INTERNSHIP</button>
+                            <button class="btn btn-outline post-type-btn" id="mgt-tier-job" onclick="setMgtPostType(this, 'job')" style="font-size: 0.8rem; font-weight: 800; padding: 1rem;">JOB</button>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                        <div class="form-group">
+                            <label class="form-label" style="font-weight: 800; text-transform: uppercase; font-size: 0.75rem;">Job Title</label>
+                            <input type="text" id="mgt-post-title" class="form-input" placeholder="e.g. Senior UI/UX Designer">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" style="font-weight: 800; text-transform: uppercase; font-size: 0.75rem;">Budget / Salary</label>
+                            <input type="text" id="mgt-post-budget" class="form-input" placeholder="e.g. $3,000 / $500 per month">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 800; text-transform: uppercase; font-size: 0.75rem;">Job Description</label>
+                        <textarea id="mgt-post-desc" class="form-input" style="min-height: 140px;" placeholder="Describe the role, requirements, and what the candidate will work on..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 800; text-transform: uppercase; font-size: 0.75rem;">Required Skills (comma separated)</label>
+                        <input type="text" id="mgt-post-skills" class="form-input" placeholder="e.g. React, Figma, Node.js">
+                    </div>
+
+                    <button class="btn btn-primary" style="width: 100%; padding: 1.2rem; font-weight: 900; font-size: 1rem; border-radius: 16px; margin-top: 1rem;" onclick="submitMgtJob()">🚀 Publish to Marketplace</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Management Modal -->
+    <div id="manage-modal" class="modal-overlay">
+        <div class="glass-card modal-card" style="padding: 3rem; background: hsla(var(--h-surface), var(--s-surface), var(--l-surface), 0.95);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; border-bottom: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.1); padding-bottom: 1rem;">
+                <div>
+                    <h2 id="modal-title" style="font-size: 1.8rem; letter-spacing: -1px; margin: 0;">Review Identity</h2>
+                    <p id="modal-subtitle" style="opacity: 0.6; font-size: 0.85rem;"></p>
+                </div>
+                <button onclick="closeModal()" class="btn btn-icon" style="opacity: 0.5;"><i data-lucide="x"></i></button>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 2.5rem;">
+                <!-- Left Side: ID & Bio -->
+                <div>
+                    <div class="form-group">
+                        <label class="form-label" style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px;">Full Name (Official)</label>
+                        <input type="text" id="edit-name" class="form-input" readonly style="background: transparent; border-color: transparent; padding-left: 0; font-size: 1.2rem; font-weight: 700;">
+                    </div>
+                    
+                    <h3 style="font-size: 1rem; margin-bottom: 1rem; margin-top: 1.5rem;"><i data-lucide="shield-check" style="width: 18px; display: inline; vertical-align: middle;"></i> Government ID Cards</h3>
+                    <div id="id-gallery" class="image-gallery"></div>
+                    <div id="gallery-empty" style="padding: 1.5rem; background: hsla(var(--h-text), var(--s-text), var(--l-text), 0.03); border-radius: 12px; text-align: center; font-size: 0.85rem; opacity: 0.5;">No ID photos provided.</div>
+
+                    <h3 style="font-size: 1rem; margin-bottom: 0.5rem; margin-top: 1.5rem;">User Bio</h3>
+                    <div id="user-bio-view" style="padding: 1rem; background: hsla(var(--h-text), var(--s-text), var(--l-text), 0.03); border-radius: 12px; font-size: 0.9rem; line-height: 1.6; opacity: 0.8;"></div>
+                </div>
+
+                <!-- Right Side: Documents & Actions -->
+                <div>
+                    <h3 style="font-size: 1rem; margin-bottom: 1rem;"><i data-lucide="file-text" style="width: 18px; display: inline; vertical-align: middle;"></i> Verified Documents</h3>
+                    <div id="doc-list-view" style="display: flex; flex-direction: column; gap: 8px;"></div>
+                    <div id="docs-empty" style="padding: 1.5rem; background: hsla(var(--h-text), var(--s-text), var(--l-text), 0.03); border-radius: 12px; text-align: center; font-size: 0.85rem; opacity: 0.5; margin-bottom: 1.5rem;">No legal documents found.</div>
+
+                    <div class="form-group" style="margin-top: 2rem;">
+                        <label class="form-label">Review Status</label>
+                        <select id="edit-status" class="form-input">
+                            <option value="pending">⏳ Pending Review</option>
+                            <option value="verified">✅ Verify Identity</option>
+                            <option value="rejected">❌ Reject & Purge</option>
+                            <option value="suspended">🚫 Suspend Account</option>
+                        </select>
+                    </div>
+
+                    <div style="margin-top: 3rem; display: flex; flex-direction: column; gap: 10px;">
+                        <button id="btn-save-manage" class="btn btn-primary" style="width: 100%;">Confirm & Verify Member</button>
+                        <button onclick="closeModal()" class="btn btn-outline" style="width: 100%;">Cancel Review</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="add-user-modal" class="modal-overlay">
+        <div class="glass-card modal-card" style="padding: 3rem; max-width: 500px;">
+            <h2 style="font-size: 1.8rem; font-weight: 900; margin-bottom: 2rem;">Manual Onboarding</h2>
+            <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" id="new-user-name" class="form-input" placeholder="e.g. John Doe">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" id="new-user-email" class="form-input" placeholder="john@example.com">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Account Role</label>
+                <select id="new-user-role" class="form-input">
+                    <option value="worker">Talent / Freelancer</option>
+                    <option value="company">Employer / Company</option>
+                </select>
+            </div>
+            <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                <button class="btn btn-primary" style="flex: 1;" onclick="createNewUser()">Create Account</button>
+                <button class="btn btn-outline" onclick="closeAddUserModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        function openAddUserModal() {
+            document.getElementById('add-user-modal').classList.add('active');
+        }
+        function closeAddUserModal() {
+            document.getElementById('add-user-modal').classList.remove('active');
+        }
+        function createNewUser() {
+            const name = document.getElementById('new-user-name').value;
+            const email = document.getElementById('new-user-email').value;
+            const role = document.getElementById('new-user-role').value;
+            
+            if(!name || !email) return alert('Please fill all fields');
+            
+            let users = JSON.parse(localStorage.getItem('flexwork_users')) || [];
+            const newUser = {
+                id: Date.now(),
+                name,
+                email,
+                role,
+                status: 'pending',
+                visitCount: 0,
+                lastSeen: 'Never',
+                skills: [],
+                experience: [],
+                education: []
+            };
+            
+            users.push(newUser);
+            localStorage.setItem('flexwork_users', JSON.stringify(users));
+            window.showToast('Account Created Manually! 👤');
+            closeAddUserModal();
+            renderManagement();
+        }
+
+        let users = [];
+        let jobs = [];
+
+        function closeModal() {
+            document.getElementById('manage-modal').classList.remove('active');
+        }
+
+        function calculateCompleteness(u) {
+            const fields = ['name', 'email', 'bio', 'skills', 'id_pictures'];
+            let score = 0;
+            fields.forEach(f => {
+                if (u[f] && u[f].length > 0) score++;
+                else if (f === 'skills' && u.skills && u.skills.length > 0) score++;
+            });
+            return Math.round((score / fields.length) * 100);
+        }
+
+        function switchSection(id, el) {
+            document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id + '-section').classList.add('active');
+            document.querySelectorAll('.admin-nav-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+            // Populate company selector when switching to post section
+            if (id === 'post') populateCompanySelector();
+        }
+
+        let mgtSelectedType = 'freelance';
+        function setMgtPostType(el, type) {
+            mgtSelectedType = type;
+            document.querySelectorAll('.post-type-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        function populateCompanySelector() {
+            const allUsers = JSON.parse(localStorage.getItem('flexwork_users')) || [];
+            const companies = allUsers.filter(u => u.role === 'company' && u.status === 'verified');
+            const sel = document.getElementById('post-behalf-company');
+            sel.innerHTML = '<option value="">-- Select Verified Company --</option>';
+            if (companies.length === 0) {
+                sel.innerHTML += '<option disabled>No verified companies yet</option>';
+            } else {
+                companies.forEach(c => {
+                    sel.innerHTML += `<option value="${c.id}">${c.name} (${c.email})</option>`;
+                });
+            }
+        }
+
+        function submitMgtJob() {
+            const companyId = document.getElementById('post-behalf-company').value;
+            const title = document.getElementById('mgt-post-title').value.trim();
+            const budget = document.getElementById('mgt-post-budget').value.trim();
+            const desc = document.getElementById('mgt-post-desc').value.trim();
+            const skills = document.getElementById('mgt-post-skills').value.trim();
+
+            if (!title || !desc) {
+                window.showToast('Please fill in Title and Description.', 'error');
+                return;
+            }
+
+            const allUsers = JSON.parse(localStorage.getItem('flexwork_users')) || [];
+            const company = allUsers.find(u => String(u.id) === String(companyId));
+
+            const allJobs = JSON.parse(localStorage.getItem('flexwork_jobs')) || [];
+            allJobs.unshift({
+                id: Date.now(),
+                title,
+                budget: budget || 'Negotiable',
+                desc,
+                type: mgtSelectedType,
+                category: mgtSelectedType,
+                skills: skills ? skills.split(',').map(s => s.trim()) : [],
+                company: company ? company.name : 'Platform Verified',
+                ownerId: companyId || 'management',
+                postedAt: 'Just now',
+                isNew: true,
+                postedByManagement: true
+            });
+            localStorage.setItem('flexwork_jobs', JSON.stringify(allJobs));
+
+            // Clear form
+            document.getElementById('mgt-post-title').value = '';
+            document.getElementById('mgt-post-budget').value = '';
+            document.getElementById('mgt-post-desc').value = '';
+            document.getElementById('mgt-post-skills').value = '';
+            document.getElementById('post-behalf-company').value = '';
+
+            window.showToast(`✅ "${title}" published to Marketplace!`);
+        }
+
+        function renderManagement() {
+            users = JSON.parse(localStorage.getItem('flexwork_users')) || [];
+            jobs = JSON.parse(localStorage.getItem('flexwork_jobs')) || [];
+            
+            const searchQuery = document.getElementById('user-search').value.toLowerCase();
+            
+            // Users Table
+            const utbody = document.getElementById('users-tbody');
+            utbody.innerHTML = '';
+            
+            users.filter(u => u.name.toLowerCase().includes(searchQuery) || u.email.toLowerCase().includes(searchQuery)).forEach((u, idx) => {
+                const percent = calculateCompleteness(u);
+                
+                const eligibilityHtml = u.role === 'company' 
+                    ? (u.isPaid ? `<span class="badge badge-success" style="background: hsla(140, 70%, 50%, 0.1); color: hsl(140, 70%, 40%); font-weight: 800;">$5 PAID</span>` : `<span style="opacity: 0.3;">INELIGIBLE</span>`)
+                    : `<span style="opacity: 0.2;">N/A</span>`;
+
+                utbody.innerHTML += `
+                    <tr>
+                        <td>
+                            <div style="font-weight: 700; font-size: 0.95rem;">${u.name}</div>
+                            <div style="font-size: 0.75rem; opacity: 0.5;">${u.email}</div>
+                        </td>
+                        <td style="text-transform: uppercase; font-size: 0.75rem; font-weight: 800; opacity: 0.7;">${u.role}</td>
+                        <td>
+                            <div style="font-size: 0.8rem; font-weight: 700;">${u.visitCount || 0} Visits</div>
+                            <div style="font-size: 0.7rem; opacity: 0.5;">Last Seen: ${u.lastSeen || 'Never'}</div>
+                        </td>
+                        <td>
+                            ${u.status === 'verified' 
+                                ? `<div style="display: flex; align-items: center; gap: 6px; color: hsl(var(--h-success), var(--s-success), var(--l-success)); font-size: 0.8rem; font-weight: 800;"><i data-lucide="check-circle" style="width: 14px;"></i> AUTHORIZED</div>`
+                                : `<div style="display: flex; align-items: center; gap: 6px; color: hsl(var(--h-error), var(--s-error), var(--l-error)); font-size: 0.8rem; font-weight: 800;"><i data-lucide="clock" style="width: 14px;"></i> PENDING</div>`
+                            }
+                        </td>
+                        <td style="text-align: right;">
+                            <button class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.75rem; font-weight: 800; border-radius: 10px;" onclick="openManageModal(${u.id})">AUDIT</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            // Jobs Table
+            const jtbody = document.getElementById('jobs-tbody');
+            jtbody.innerHTML = '';
+            jobs.forEach((j, idx) => {
+                jtbody.innerHTML += `
+                    <tr>
+                        <td style="font-weight: 700;">${j.title}</td>
+                        <td>
+                            <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                                <span class="badge" style="background: hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.1); color: hsl(var(--h-primary), var(--s-primary), var(--l-primary)); text-transform: uppercase; font-size: 0.65rem; font-weight: 900; padding: 4px 10px; border-radius: 6px; letter-spacing: 0.5px;">
+                                    ${j.type ? j.type.toUpperCase() : 'FREELANCE'}
+                                </span>
+                            </div>
+                        </td>
+                        <td style="font-weight: 800; color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));">${j.budget}</td>
+                        <td style="text-align: right;">
+                            <button class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.7rem; border-color: #ef4444; color: #ef4444; font-weight: 800;" onclick="deleteJob(${j.id})">PURGE MISSION</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            if(window.lucide) lucide.createIcons();
+        }
+
+        window.openManageModal = function(id) {
+            const u = users.find(user => user.id === id);
+            if(!u) return;
+
+            document.getElementById('modal-title').textContent = "Review Account: " + u.name;
+            document.getElementById('modal-subtitle').textContent = u.role.toUpperCase() + " | UID: " + u.id;
+            
+            document.getElementById('edit-name').value = u.name;
+            document.getElementById('edit-status').value = u.status || 'pending';
+            document.getElementById('user-bio-view').textContent = u.bio || 'No professional bio provided.';
+
+            // ID Pictures
+            const gallery = document.getElementById('id-gallery');
+            const emptyTxt = document.getElementById('gallery-empty');
+            gallery.innerHTML = '';
+            
+            if (u.id_pictures && u.id_pictures.length > 0) {
+                emptyTxt.style.display = 'none';
+                u.id_pictures.forEach(img => {
+                    const div = document.createElement('div');
+                    div.className = 'gallery-item';
+                    div.innerHTML = `<img src="${img}" alt="ID Photo">`;
+                    gallery.appendChild(div);
+                });
+            } else {
+                emptyTxt.style.display = 'block';
+            }
+
+            // Documents
+            const docListView = document.getElementById('doc-list-view');
+            const docsEmpty = document.getElementById('docs-empty');
+            docListView.innerHTML = '';
+            
+            // Dedicated CV Section first
+            if (u.resume_cv) {
+                docsEmpty.style.display = 'none';
+                const cvDiv = document.createElement('div');
+                const isCvImg = u.resume_cv.content && u.resume_cv.content.startsWith('data:image/');
+                cvDiv.style.cssText = "padding: 12px; background: hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.05); border-radius: 12px; border: 1px solid hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.1); cursor: pointer; display: flex; align-items: center; gap: 10px; margin-bottom: 1rem;";
+                cvDiv.onclick = () => window.openDocumentByVal(u.resume_cv.content, u.resume_cv.type);
+                cvDiv.innerHTML = `
+                    ${isCvImg ? `<img src="${u.resume_cv.content}" style="width: 32px; height: 32px; border-radius: 4px; object-fit: cover;">` : `<i data-lucide="file-text" style="width: 20px; color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));"></i>`}
+                    <div style="flex: 1; overflow: hidden;">
+                        <div style="font-weight: 700; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${u.resume_cv.name}</div>
+                        <div style="font-size: 0.7rem; opacity: 0.6;">Primary Resume / CV</div>
+                    </div>
+                `;
+                docListView.appendChild(cvDiv);
+            }
+
+            if (u.documents && u.documents.length > 0) {
+                docsEmpty.style.display = 'none';
+                const grid = document.createElement('div');
+                grid.style.cssText = "display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px;";
+                
+                u.documents.forEach(doc => {
+                    const isImg = doc.content && doc.content.startsWith('data:image/');
+                    const div = document.createElement('div');
+                    div.style.cssText = "padding: 8px; background: hsla(var(--h-text), var(--s-text), var(--l-text), 0.05); border-radius: 10px; text-align: center; cursor: pointer; font-size: 0.7rem;";
+                    div.onclick = () => window.openDocumentByVal(doc.content, doc.type || 'image/*');
+                    div.innerHTML = `
+                        ${isImg ? `<img src="${doc.content}" style="width: 100%; height: 50px; border-radius: 4px; object-fit: cover;">` : `<i data-lucide="file" style="width: 20px; opacity: 0.5;"></i>`}
+                        <div style="margin-top: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${doc.name}</div>
+                    `;
+                    grid.appendChild(div);
+                });
+                docListView.appendChild(grid);
+            } else if (!u.resume_cv) {
+                docsEmpty.style.display = 'block';
+            }
+
+            document.getElementById('btn-save-manage').onclick = () => saveUserChanges(id);
+            document.getElementById('manage-modal').classList.add('active');
+            if(window.lucide) lucide.createIcons();
+        };
+
+        window.openDocumentByVal = function(content, type) {
+            const win = window.open();
+            if (type && type.includes('image')) {
+                win.document.write(`<img src="${content}" style="max-width: 100%;">`);
+            } else {
+                win.document.write(`<iframe src="${content}" frameborder="0" style="width:100%; height:100vh;"></iframe>`);
+            }
+        };
+
+        function saveUserChanges(id) {
+            const idx = users.findIndex(u => u.id === id);
+            users[idx].status = document.getElementById('edit-status').value;
+            users[idx].isActive = users[idx].status !== 'suspended' && users[idx].status !== 'rejected';
+
+            localStorage.setItem('flexwork_users', JSON.stringify(users));
+            closeModal();
+            renderManagement();
+            window.showToast('Confirmation complete! Platform state updated. ✅');
+        }
+
+        window.deleteJob = function(id) {
+            if(confirm('Are you sure you want to PURGE this mission? This cannot be undone.')) {
+                let allJobs = JSON.parse(localStorage.getItem('flexwork_jobs')) || [];
+                allJobs = allJobs.filter(j => j.id !== id);
+                localStorage.setItem('flexwork_jobs', JSON.stringify(allJobs));
+                window.showToast('Mission Purged from Marketplace 🗑️');
+                renderManagement();
+            }
+        };
+
+        // Password gate
+        window.checkGatePass = function() {
+            const pass = document.getElementById('gate-pass').value;
+            if (pass === 'binshis@') {
+                document.getElementById('password-gate').style.display = 'none';
+                document.getElementById('main-nav').style.display = '';
+                document.querySelector('.admin-layout').style.display = '';
+                if(window.lucide) lucide.createIcons();
+                renderManagement();
+            } else {
+                document.getElementById('gate-error').style.display = 'block';
+                document.getElementById('gate-pass').value = '';
+            }
+        };
+        document.getElementById('gate-pass').addEventListener('keydown', e => { if (e.key === 'Enter') checkGatePass(); });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Hide main content until password entered
+            document.querySelector('.admin-layout').style.display = 'none';
+            if(window.lucide) lucide.createIcons();
+        });
+    </script>
+</body>
+</html>

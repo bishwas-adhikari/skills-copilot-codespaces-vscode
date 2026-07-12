@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Flexwork - Our Professional Mission</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+      (function() {
+        const theme = localStorage.getItem('flexwork_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        .mission-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; padding: 4rem 0; }
+        .tier-card { padding: 2.5rem; border-radius: 24px; border: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.05); background: hsla(var(--h-surface), var(--s-surface), var(--l-surface), 0.4); text-align: center; }
+        .tier-icon { width: 64px; height: 64px; border-radius: 18px; margin: 0 auto 1.5rem; display: flex; align-items: center; justify-content: center; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo" style="display: flex; align-items: center; gap: 8px;">
+                <img src="images/logo.png" alt="FW Logo" style="height: 38px;"> Flexwork.
+            </a>
+            <div class="nav-links"></div>
+            <div class="nav-controls">
+                <button id="theme-toggle" class="btn btn-icon"><i data-lucide="moon" style="width: 20px;"></i></button>
+                <div id="user-display" style="font-weight: 600; margin-left: 10px;"></div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="page-header" style="background: transparent; padding-top: 6rem; text-align: center;">
+        <div class="container">
+            <h1 style="font-size: 4rem; letter-spacing: -3px; font-weight: 800;">Elevating the Standard <br> of Professional Work.</h1>
+            <p style="max-width: 700px; margin: 2rem auto; opacity: 0.6; font-size: 1.25rem;">Flexwork is a specialized three-tier marketplace designed to bridge the gap between emerging talent and world-class organizations.</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="mission-grid">
+            <div class="glass-card" style="padding: 3rem;">
+                <h2 style="font-size: 2.5rem; letter-spacing: -1px; margin-bottom: 2rem;">Why Tiered Work?</h2>
+                <p style="opacity: 0.7; line-height: 1.8; margin-bottom: 1.5rem;">We believe that professional growth isn't linear. By segmenting our marketplace into Freelancing, Internships, and Full-time Careers, we ensure that every participant finds exactly what they need at their current stage of development.</p>
+                <ul style="list-style: none; padding: 0; display: grid; gap: 1rem;">
+                    <li style="display: flex; gap: 10px; align-items: center;"><i data-lucide="check-circle" style="color: #10b981;"></i> 100% Security Vetted Employers</li>
+                    <li style="display: flex; gap: 10px; align-items: center;"><i data-lucide="check-circle" style="color: #10b981;"></i> Specialized Career Trajectories</li>
+                    <li style="display: flex; gap: 10px; align-items: center;"><i data-lucide="check-circle" style="color: #10b981;"></i> High-Integrity Escrow Systems</li>
+                </ul>
+            </div>
+            <div style="position: relative;">
+                <img src="https://images.unsplash.com/photo-1522071823991-b19c77663c17?q=80&w=600" style="width: 100%; border-radius: 32px; box-shadow: 0 30px 60px -12px rgba(0,0,0,0.25);">
+                <div class="glass-card" style="position: absolute; bottom: -20px; left: -20px; padding: 1.5rem; display: flex; align-items: center; gap: 15px;">
+                    <div style="background: #10b981; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;"><i data-lucide="shield"></i></div>
+                    <div>
+                        <div style="font-weight: 800; font-size: 1.1rem;">Verified Quality</div>
+                        <div style="opacity: 0.6; font-size: 0.8rem;">Every employer is audited.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <section style="margin: 6rem 0;">
+            <h2 style="text-align: center; font-size: 2.5rem; letter-spacing: -1px; margin-bottom: 4rem;">The Three Professional Tiers</h2>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem;">
+                <div class="tier-card hover-lift">
+                    <div class="tier-icon" style="background: hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.1); color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));"><i data-lucide="zap"></i></div>
+                    <h3>Freelancing</h3>
+                    <p style="opacity: 0.6; font-size: 0.9rem;">Atomic project-based work for independent specialists.</p>
+                </div>
+                <div class="tier-card hover-lift">
+                    <div class="tier-icon" style="background: hsla(200, 100%, 50%, 0.1); color: #3b82f6;"><i data-lucide="graduation-cap"></i></div>
+                    <h3>Internships</h3>
+                    <p style="opacity: 0.6; font-size: 0.9rem;">Bridging the gap for emerging entry-level talent.</p>
+                </div>
+                <div class="tier-card hover-lift">
+                    <div class="tier-icon" style="background: hsla(280, 100%, 50%, 0.1); color: #8b5cf6;"><i data-lucide="briefcase"></i></div>
+                    <h3>Full-time Jobs</h3>
+                    <p style="opacity: 0.6; font-size: 0.9rem;">Long-term commitment at world-class organizations.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer style="padding: 4rem 0; border-top: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.05); text-align: center;">
+        <div class="container">
+            <p style="opacity: 0.4;">&copy; 2026 Flexwork Professional Marketplace. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        if(window.lucide) lucide.createIcons();
+    </script>
+</body>
+</html>

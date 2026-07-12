@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="title">Flexwork - Professional Profile</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+      (function() {
+        const theme = localStorage.getItem('flexwork_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --h-primary: 28; 
+            --s-primary: 100%;
+            --l-primary: 50%;
+            --h-bg: 30;
+            --s-bg: 10%;
+            --l-bg: 99%;
+            --h-surface: 0;
+            --s-surface: 0%;
+            --l-surface: 100%;
+            --h-text: 240;
+            --s-text: 15%;
+            --l-text: 10%;
+            --radius-lg: 28px;
+            --transition-human: 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        [data-theme="dark"] {
+            --h-bg: 240; --s-bg: 10%; --l-bg: 4%;
+            --h-surface: 240; --s-surface: 10%; --l-surface: 8%;
+            --h-text: 0; --s-text: 0%; --l-text: 92%;
+        }
+
+        body {
+            background-color: hsl(var(--h-bg), var(--s-bg), var(--l-bg));
+            transition: background var(--transition-human);
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle at 70% 30%, hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.03) 0%, transparent 50%),
+                        radial-gradient(circle at 20% 80%, hsla(200, 100%, 50%, 0.02) 0%, transparent 50%);
+            z-index: -1; pointer-events: none;
+        }
+
+        .profile-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 2.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+
+        .glass-card {
+            background: hsla(var(--h-surface), var(--s-surface), var(--l-surface), 0.6);
+            backdrop-filter: blur(24px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: var(--radius-lg);
+            box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.05);
+            transition: all var(--transition-human);
+        }
+
+        .glass-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.1); }
+
+        .avatar {
+            width: 140px; height: 140px; border-radius: 50%;
+            background: linear-gradient(135deg, hsl(var(--h-primary), var(--s-primary), var(--l-primary)), #ffbc7d);
+            margin-bottom: 2rem;
+        }
+
+        .badge-verified {
+            background: hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.1);
+            color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));
+        }
+
+        .stat-box h3 { font-size: 2.2rem; font-weight: 900; }
+        
+        .project-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 1rem; background: hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.04);
+            border-radius: 16px; border: 1px solid hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.1);
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo" style="display: flex; align-items: center; gap: 8px;">
+                <img src="images/logo.png" alt="FW Logo" style="height: 38px; width: auto; object-fit: contain;"> Flexwork.
+            </a>
+            <div class="nav-links">
+                <a href="index.html" data-i18n="nav_home">Home</a>
+                <a href="jobs.html" data-i18n="nav_jobs">Find Work</a>
+                <a href="profile.html" class="active" data-i18n="nav_profile">Profile Hub</a>
+            </div>
+            
+            <div class="nav-controls settings-wrapper" id="settings-wrapper">
+                <button id="settings-toggle" class="btn btn-icon"><i data-lucide="settings" style="width: 20px; height: 20px;"></i></button>
+                <div class="settings-dropdown">
+                    <button id="theme-toggle" class="dropdown-item">
+                        <span data-i18n="theme_text">Theme</span> 
+                        <span id="theme-icon"><i data-lucide="moon" style="width: 16px; height: 16px;"></i></span>
+                    </button>
+                    <button id="lang-toggle" class="dropdown-item">
+                        <span data-i18n="lang_text">Language</span>
+                        <span id="lang-indicator">EN/NE</span>
+                    </button>
+                </div>
+                <button class="btn btn-primary" onclick="window.location.href='index.html'" style="margin-left: 1rem;">Back to Home</button>
+            </div>
+        </div>
+    </nav>
+
+    <header class="page-header" style="background: transparent; padding-top: 6rem; padding-bottom: 2rem;">
+        <div class="container" style="display: flex; justify-content: space-between; align-items: flex-end;">
+            <div>
+                <div class="badge-pill" style="margin-bottom: 1rem;">PROFESSIONAL PROFILE</div>
+                <h1 id="dashboard-title" class="page-title" style="font-size: 4rem; letter-spacing: -3px; font-weight: 900;" data-i18n="nav_profile">Profile Hub</h1>
+            </div>
+            <button id="btn-edit-profile" class="btn btn-primary" onclick="toggleEditMode(true)" style="padding: 1rem 1.5rem; border-radius: 14px; font-weight: 800; display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="edit-3" style="width: 18px;"></i> <span data-i18n="edit_profile">Edit Profile</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- VIEW MODE (Upwork Style) -->
+    <main id="view-mode" class="profile-layout">
+        <!-- Sidebar -->
+        <aside class="profile-sidebar">
+            <div class="glass-card" style="padding: 2rem; position: relative;">
+                <div style="width: 120px; height: 120px; border-radius: 50%; margin: 0 auto 1.5rem; background: linear-gradient(135deg, hsl(var(--h-primary), var(--s-primary), var(--l-primary)), #ffbc7d); display: flex; align-items: center; justify-content: center; overflow: hidden;" id="view-avatar">
+                    <span style="font-size: 3rem; color: white; font-weight: 800;" id="view-initials">U</span>
+                </div>
+                
+                <h2 id="view-name" style="font-size: 1.6rem; font-weight: 900; text-align: center; margin-bottom: 0.5rem;">User Name</h2>
+                <div style="display: flex; justify-content: center; align-items: center; gap: 8px; opacity: 0.6; font-size: 0.9rem; margin-bottom: 1.5rem;">
+                    <i data-lucide="map-pin" style="width: 14px;"></i> <span id="view-location">Global Talent</span>
+                </div>
+
+                <div id="view-reputation-badge" style="display: flex; justify-content: center; margin-bottom: 1.5rem;"></div>
+
+                <div style="margin-bottom: 2rem; padding: 1.5rem; background: hsla(var(--h-text), var(--s-text), var(--l-text), 0.03); border-radius: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.8rem; font-weight: 800; text-transform: uppercase;">
+                        <span>Profile Quality</span>
+                        <span id="view-completion-text" style="color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));">0%</span>
+                    </div>
+                    <div style="height: 6px; background: hsla(var(--h-text), var(--s-text), var(--l-text), 0.1); border-radius: 10px; overflow: hidden;">
+                        <div id="view-completion-fill" style="height: 100%; width: 0%; background: linear-gradient(90deg, hsl(var(--h-primary), var(--s-primary), var(--l-primary)), #ffbc7d); border-radius: 10px; transition: 0.5s;"></div>
+                    </div>
+                </div>
+
+                <div style="border-top: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.05); padding-top: 2rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; text-align: center;">
+                    <div>
+                        <div style="font-size: 1.5rem; font-weight: 900;" id="view-rate">$25.00</div>
+                        <div style="font-size: 0.75rem; opacity: 0.5; font-weight: 800; text-transform: uppercase;">Hourly Rate</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 1.5rem; font-weight: 900; color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));" id="view-earnings">$0</div>
+                        <div style="font-size: 0.75rem; opacity: 0.5; font-weight: 800; text-transform: uppercase;">Total Earnings</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <section class="profile-content">
+            <!-- Overview -->
+            <div class="glass-card" style="padding: 3.5rem; margin-bottom: 2rem;">
+                <h2 id="view-title" style="font-size: 2.2rem; font-weight: 900; margin-bottom: 1.5rem; letter-spacing: -0.5px;">Professional Title</h2>
+                <p id="view-bio" style="font-size: 1.1rem; line-height: 1.8; opacity: 0.8; white-space: pre-line;">
+                    No overview provided.
+                </p>
+            </div>
+
+            <!-- PUBLIC RECORDS (Bank & Gov ID are Private) -->
+            <div class="glass-card" style="padding: 2.5rem; margin-bottom: 2rem; border-left: 5px solid hsl(var(--h-primary), var(--s-primary), var(--l-primary));">
+                <h3 style="font-size: 1.2rem; font-weight: 900; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;">
+                    <i data-lucide="shield-check" style="color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));"></i> Professional Records
+                </h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+                    <div>
+                        <div style="font-size: 0.75rem; opacity: 0.5; font-weight: 800; text-transform: uppercase;">Location</div>
+                        <div id="view-address-full" style="font-weight: 700; margin-top: 4px;">Not provided</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.75rem; opacity: 0.5; font-weight: 800; text-transform: uppercase;">Resume / CV</div>
+                        <div id="view-docs-status" style="font-weight: 700; margin-top: 4px; opacity: 0.5;">Not uploaded</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.75rem; opacity: 0.5; font-weight: 800; text-transform: uppercase;">Sensitive Data</div>
+                        <div style="font-weight: 700; margin-top: 4px;">
+                            <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 100px; font-size: 0.8rem; background: hsla(var(--h-text), var(--s-text), var(--l-text), 0.05);">
+                                <i data-lucide="lock" style="width: 12px;"></i> Private & Secured
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Skills -->
+            <div class="glass-card" style="padding: 3rem; margin-bottom: 2rem;">
+                <h3 style="font-size: 1.5rem; font-weight: 900; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;">
+                    <i data-lucide="sparkles" style="color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));"></i> Skills
+                </h3>
+                <div id="view-skills" style="display: flex; flex-wrap: wrap; gap: 10px;">
+                    <span style="opacity: 0.5;">No skills listed.</span>
+                </div>
+            </div>
+
+            <!-- Work History -->
+            <div class="glass-card" style="padding: 3rem; margin-bottom: 2rem;">
+                <h3 style="font-size: 1.5rem; font-weight: 900; margin-bottom: 2rem; display: flex; align-items: center; gap: 10px;">
+                    <i data-lucide="briefcase" style="color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));"></i> Work History
+                </h3>
+                <div id="view-experience" style="display: flex; flex-direction: column; gap: 2rem;">
+                    <span style="opacity: 0.5;">No work history added.</span>
+                </div>
+            </div>
+
+            <!-- Education -->
+            <div class="glass-card" style="padding: 3rem; margin-bottom: 2rem;">
+                <h3 style="font-size: 1.5rem; font-weight: 900; margin-bottom: 2rem; display: flex; align-items: center; gap: 10px;">
+                    <i data-lucide="graduation-cap" style="color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));"></i> Education
+                </h3>
+                <div id="view-education" style="display: flex; flex-direction: column; gap: 2rem;">
+                    <span style="opacity: 0.5;">No education history added.</span>
+                </div>
+            </div>
+            
+            <!-- Portfolio (Only for workers) -->
+            <div id="view-portfolio-section" class="glass-card" style="padding: 3rem; display: none;">
+                <h3 style="font-size: 1.5rem; font-weight: 900; margin-bottom: 2rem; display: flex; align-items: center; gap: 10px;">
+                    <i data-lucide="layers" style="color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));"></i> Portfolio Items
+                </h3>
+                <div id="view-portfolio-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem;">
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- EDIT MODE -->
+    <main id="edit-mode" class="profile-layout" style="display: none;">
+        <!-- Sidebar -->
+        <aside class="profile-sidebar">
+            <div class="glass-card" style="padding: 2rem; position: sticky; top: 120px;">
+                <div class="avatar" id="avatar-display" onclick="document.getElementById('avatar-input').click()" style="margin: 0 auto 1.5rem; width: 120px; height: 120px; border-radius: 35px;">
+                    MK
+                    <div class="avatar-edit" style="background: hsl(var(--h-primary), var(--s-primary), var(--l-primary)); color: white;"><i data-lucide="upload-cloud" style="width: 14px;"></i></div>
+                </div>
+                <input type="file" id="avatar-input" style="display: none;" accept="image/*" onchange="previewAvatar(this)">
+                
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <h2 id="display-name" style="font-size: 1.4rem; font-weight: 900; margin-bottom: 0.2rem;">Michael K.</h2>
+                    <p id="display-role" style="font-size: 0.8rem; opacity: 0.5; text-transform: uppercase; font-weight: 800; letter-spacing: 1px;">Expert Developer</p>
+                </div>
+                
+                <div id="reputation-badge" style="display: flex; justify-content: center; margin-bottom: 1.5rem;"></div>
+
+                <div style="margin-bottom: 2rem; padding: 1.5rem; background: hsla(var(--h-text), var(--s-text), var(--l-text), 0.03); border-radius: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.8rem; font-weight: 800; text-transform: uppercase;">
+                        <span>Profile Quality</span>
+                        <span id="edit-completion-text" style="color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));">0%</span>
+                    </div>
+                    <div style="height: 6px; background: hsla(var(--h-text), var(--s-text), var(--l-text), 0.1); border-radius: 10px; overflow: hidden;">
+                        <div id="edit-completion-fill" style="height: 100%; width: 0%; background: linear-gradient(90deg, hsl(var(--h-primary), var(--s-primary), var(--l-primary)), #ffbc7d); border-radius: 10px; transition: 0.5s;"></div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.05);">
+                    <button 
+                        onclick="window.handleLogout()"
+                        style="width: 100%; padding: 14px; border-radius: 16px; border: none; background: hsla(var(--h-error), var(--s-error), var(--l-error), 0.1); color: hsl(var(--h-error), var(--s-error), var(--l-error)); font-weight: 900; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: 0.3s;"
+                        onmouseover="this.style.background='hsla(var(--h-error), var(--s-error), var(--l-error), 0.2)'"
+                        onmouseout="this.style.background='hsla(var(--h-error), var(--s-error), var(--l-error), 0.1)'"
+                    >
+                        <i data-lucide="log-out" style="width: 18px;"></i> SIGN OUT
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <section class="profile-content">
+            <!-- GIVER AUTHORITY DASHBOARD -->
+            <div id="giver-dashboard" style="display: none;">
+                <!-- 1. ELIGIBILITY GATE -->
+                <div id="eligibility-gate" style="display: none;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; max-width: 1000px; margin: 0 auto; padding: 2rem 0;">
+                        <div>
+                            <div style="background: hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.1); width: 80px; height: 80px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin-bottom: 2rem; color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));">
+                                <i data-lucide="briefcase" style="width: 40px; height: 40px;"></i>
+                            </div>
+                            <h2 style="font-size: 3.5rem; font-weight: 900; margin-bottom: 1.5rem; letter-spacing: -2.5px; line-height: 1.1;">Unlock <br/> Hiring Authority</h2>
+                            <p style="font-size: 1.2rem; opacity: 0.6; margin-bottom: 2.5rem; line-height: 1.6;">
+                                Verify your enterprise organization to broadcast opportunities across our global tripartite marketplace.
+                            </p>
+                            <div style="padding: 1.5rem; background: hsla(var(--h-text), var(--s-text), var(--l-text), 0.03); border-radius: 16px; border-left: 4px solid hsl(var(--h-primary), var(--s-primary), var(--l-primary));">
+                                <h4 style="font-weight: 800; font-size: 0.9rem; text-transform: uppercase; margin-bottom: 8px;">Security Protocol</h4>
+                                <p style="opacity: 0.5; font-size: 0.9rem; line-height: 1.5;">
+                                    Your $3.00 one-time eligibility contribution is securely locked in Flexwork Escrow. It funds background audits and maintains the elite standard of our Host ecosystem.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="glass-card" id="payment-widget-container" style="padding: 3rem; border: 1px solid hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.2);">
+                            <!-- Credit Card Display -->
+                            <div style="background: linear-gradient(135deg, #1e1e2f, #11111a); padding: 2rem; border-radius: 20px; color: white; margin-bottom: 2rem; position: relative; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.2);">
+                                <div style="position: absolute; top: -50px; right: -50px; width: 150px; height: 150px; background: hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.3); filter: blur(40px); border-radius: 50%;"></div>
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                                    <i data-lucide="credit-card" style="width: 32px; height: 32px; opacity: 0.8;"></i>
+                                    <div style="font-weight: 900; letter-spacing: 1px;">Flexwork PRO</div>
+                                </div>
+                                <div id="card-num-display" style="font-size: 1.4rem; font-weight: 800; letter-spacing: 2px; margin-bottom: 1.5rem; font-family: monospace;">
+                                    •••• •••• •••• ••••
+                                </div>
+                                <div style="display: flex; justify-content: space-between; opacity: 0.8; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700;">
+                                    <span id="card-name-display">CARDHOLDER NAME</span>
+                                    <span id="card-exp-display">MM/YY</span>
+                                </div>
+                            </div>
+
+                            <form id="static-payment-form" onsubmit="handleStaticPaymentSubmit(event)" style="display: flex; flex-direction: column; gap: 1.2rem;">
+                                <div class="form-group" style="margin-bottom: 0;">
+                                    <label class="form-label" style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase;">Card Number</label>
+                                    <input type="text" id="cc-num" maxlength="19" required placeholder="0000 0000 0000 0000" class="form-input" style="padding: 1.1rem; border-radius: 12px; font-size: 1rem; letter-spacing: 1px;" onkeyup="document.getElementById('card-num-display').innerText = this.value || '•••• •••• •••• ••••'">
+                                </div>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem;">
+                                    <div class="form-group" style="margin-bottom: 0;">
+                                        <label class="form-label" style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase;">Expiry Date</label>
+                                        <input type="text" id="cc-exp" maxlength="5" required placeholder="MM/YY" class="form-input" style="padding: 1.1rem; border-radius: 12px; text-align: center;" onkeyup="document.getElementById('card-exp-display').innerText = this.value || 'MM/YY'">
+                                    </div>
+                                    <div class="form-group" style="margin-bottom: 0;">
+                                        <label class="form-label" style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase;">Security Code</label>
+                                        <input type="text" maxlength="4" required placeholder="CVC" class="form-input" style="padding: 1.1rem; border-radius: 12px; text-align: center;">
+                                    </div>
+                                </div>
+                                <div class="form-group" style="margin-bottom: 1.5rem;">
+                                    <label class="form-label" style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase;">Name on Card</label>
+                                    <input type="text" id="cc-name" required placeholder="Legal Name" class="form-input" style="padding: 1.1rem; border-radius: 12px;" onkeyup="document.getElementById('card-name-display').innerText = this.value.toUpperCase() || 'CARDHOLDER NAME'">
+                                </div>
+
+                                <div style="background: hsla(140, 70%, 50%, 0.05); padding: 1rem; border-radius: 12px; display: flex; align-items: center; gap: 10px; color: hsl(140, 70%, 40%); font-size: 0.85rem; font-weight: 800;">
+                                    <i data-lucide="shield-check" style="width: 18px; height: 18px;"></i> Validated & End-to-End Encrypted Workflow
+                                </div>
+
+                                <button id="simulate-pay-btn" type="submit" class="btn btn-primary" style="padding: 1.3rem; border-radius: 16px; font-size: 1.1rem; font-weight: 900; display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 10px;">
+                                    Execute Eligibility Contribution ($3.00)
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. AUDIT PENDING -->
+                <div id="audit-pending" class="glass-card" style="padding: 5rem; text-align: center; display: none;">
+                    <div style="margin: 0 auto 2.5rem; position: relative; width: 100px; height: 100px;">
+                        <i data-lucide="search" style="width: 100%; height: 100%; opacity: 0.1;"></i>
+                        <i data-lucide="clock" style="position: absolute; bottom: 0; right: 0; color: #3b82f6; width: 40px; height: 40px;"></i>
+                    </div>
+                    <h2 style="font-size: 2.5rem; font-weight: 900; margin-bottom: 1.5rem; letter-spacing: -1.5px;">Security Audit Pending</h2>
+                    <p style="max-width: 550px; margin: 0 auto; opacity: 0.6; line-height: 1.7; font-size: 1.1rem;">Our team is currently auditing your Host Identity. You will be notified via email once authorized to broadcast work. (ETA: 2-4 Hours)</p>
+                </div>
+
+                <!-- 3. AUTHORIZED COMMAND CENTER -->
+                <div id="giver-tools" style="display: none;">
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-bottom: 4rem;">
+                        <div class="glass-card hover-lift" onclick="setPostType(null, 'freelance'); openLauncher();" style="padding: 2.5rem; cursor: pointer; border: 1px solid hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.1);">
+                            <div style="width: 50px; height: 50px; background: hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.1); color: hsl(var(--h-primary), var(--s-primary), var(--l-primary)); border-radius: 12px; display: flex; align-items:center; justify-content:center; margin-bottom: 1.5rem;">
+                                <i data-lucide="zap"></i>
+                            </div>
+                            <h3 style="font-weight: 900; font-size: 1.3rem; margin-bottom: 0.5rem;">Gig Launcher</h3>
+                            <p style="font-size: 0.85rem; opacity: 0.5;">Post short-term projects & specialized tasks.</p>
+                        </div>
+                        <div class="glass-card hover-lift" onclick="setPostType(null, 'intern'); openLauncher();" style="padding: 2.5rem; cursor: pointer; border: 1px solid #3b82f620;">
+                            <div style="width: 50px; height: 50px; background: #3b82f615; color: #3b82f6; border-radius: 12px; display: flex; align-items:center; justify-content:center; margin-bottom: 1.5rem;">
+                                <i data-lucide="graduation-cap"></i>
+                            </div>
+                            <h3 style="font-weight: 900; font-size: 1.3rem; margin-bottom: 0.5rem;">Internship Hub</h3>
+                            <p style="font-size: 0.85rem; opacity: 0.5;">Find emerging talent for mentorship & growth.</p>
+                        </div>
+                        <div class="glass-card hover-lift" onclick="setPostType(null, 'job'); openLauncher();" style="padding: 2.5rem; cursor: pointer; border: 1px solid #8b5cf620;">
+                            <div style="width: 50px; height: 50px; background: #8b5cf615; color: #8b5cf6; border-radius: 12px; display: flex; align-items:center; justify-content:center; margin-bottom: 1.5rem;">
+                                <i data-lucide="briefcase"></i>
+                            </div>
+                            <h3 style="font-weight: 900; font-size: 1.3rem; margin-bottom: 0.5rem;">Career Vacancy</h3>
+                            <p style="font-size: 0.85rem; opacity: 0.5;">Hire professionals for long-term roles.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="worker-dashboard">
+                <div class="stats-grid" style="margin-bottom: 3rem;">
+                    <div class="stat-box glass-card" style="padding: 2.5rem;">
+                        <h3 id="stat-total-earnings" style="font-size: 2.5rem; font-weight: 900;">$1,250</h3>
+                        <p style="font-weight: 700; opacity: 0.5; text-transform: uppercase; font-size: 0.75rem;">Platform Revenue</p>
+                    </div>
+                    <div class="stat-box glass-card" style="padding: 2.5rem;">
+                        <h3 id="stat-jobs-completed" style="font-size: 2.5rem; font-weight: 900;">Elite</h3>
+                        <p style="font-weight: 700; opacity: 0.5; text-transform: uppercase; font-size: 0.75rem;">Maturity Level</p>
+                    </div>
+                </div>
+
+                <!-- ELITE PORTFOLIO SHOWCASE -->
+                <div style="margin-bottom: 4rem;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 2.5rem;">
+                         <div style="display: flex; align-items: center; gap: 15px;">
+                            <div style="width: 42px; height: 42px; background: hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));">
+                                <i data-lucide="sparkles"></i>
+                            </div>
+                            <h2 style="font-size: 2rem; font-weight: 900; letter-spacing: -1.5px;">Portfolio Items</h2>
+                         </div>
+                    </div>
+                    <div id="elite-portfolio-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2rem;">
+                        <!-- Content injected by script -->
+                    </div>
+                </div>
+
+                <!-- APPLICATIONS SECTION FOR WORKERS -->
+                <div style="margin-bottom: 4rem;">
+                    <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 2.5rem;">
+                        <div style="width: 42px; height: 42px; background: hsla(200, 100%, 50%, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: hsl(200, 100%, 40%);">
+                            <i data-lucide="send"></i>
+                        </div>
+                        <h2 style="font-size: 2rem; font-weight: 900; letter-spacing: -1.5px;">Applied Missions</h2>
+                    </div>
+                    <div id="applications-list" style="display: flex; flex-direction: column; gap: 1rem;">
+                        <!-- Injected by script -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- PROPOSALS SECTION FOR COMPANIES -->
+            <div id="company-proposals" style="display: none; margin-bottom: 4rem;">
+                <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 2.5rem;">
+                    <div style="width: 42px; height: 42px; background: hsla(280, 100%, 50%, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: hsl(280, 100%, 40%);">
+                        <i data-lucide="inbox"></i>
+                    </div>
+                    <h2 style="font-size: 2rem; font-weight: 900; letter-spacing: -1.5px;">Incoming Proposals</h2>
+                </div>
+                <div id="proposals-list" style="display: flex; flex-direction: column; gap: 1rem;">
+                    <!-- Injected by script -->
+                </div>
+            </div>
+
+            <div class="glass-card" style="padding: 4rem;">
+                <h2 style="font-size: 2rem; font-weight: 900; margin-bottom: 1rem;" data-i18n="edit_profile">Basic Information</h2>
+                <p style="opacity: 0.5; margin-bottom: 3rem; font-size: 1.1rem;">Synchronize your professional data across the global marketplace.</p>
+
+                <div class="form-grid" style="margin-bottom: 2rem;">
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 800; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px;">Full Name</label>
+                        <input type="text" id="edit-name" class="form-input" style="padding: 1.2rem; border-radius: 16px;">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 800; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px;">Professional Title</label>
+                        <input type="text" id="edit-title" class="form-input" style="padding: 1.2rem; border-radius: 16px;">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 2rem;">
+                    <label class="form-label" style="font-weight: 800; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px;">Professional Maturity Level</label>
+                    <select id="edit-level" class="form-input" style="padding: 1.2rem; border-radius: 16px; appearance: none; background: hsla(var(--h-text), var(--s-text), var(--l-text), 0.03);">
+                        <option value="Junior">Junior / Entry Level</option>
+                        <option value="Mid">Mid-Level Professional</option>
+                        <option value="Senior">Senior Expert</option>
+                        <option value="Elite">Elite / Top Tier</option>
+                    </select>
+                </div>
+
+                <div class="form-grid" style="margin-bottom: 2rem;">
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 800; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px;">Hourly Rate ($)</label>
+                        <input type="number" id="edit-rate" class="form-input" style="padding: 1.2rem; border-radius: 16px;" placeholder="25">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 800; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px;">Total Earnings Balance ($)</label>
+                        <input type="number" id="edit-earnings" class="form-input" style="padding: 1.2rem; border-radius: 16px;" placeholder="0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 800; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px;">Skills (Comma Separated)</label>
+                        <input type="text" id="edit-skills" class="form-input" style="padding: 1.2rem; border-radius: 16px;" placeholder="Web Development, React, UI/UX">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 2rem;">
+                    <label class="form-label" style="font-weight: 800; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px;">Overview</label>
+                    <textarea id="edit-bio" class="form-input" style="min-height: 120px; padding: 1.2rem; border-radius: 16px;"></textarea>
+                </div>
+
+                <!-- NEW MANDATORY DATA -->
+                <div class="form-grid" style="margin-bottom: 2rem;">
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 800; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px;">Address (Mandatory)</label>
+                        <input type="text" id="edit-address" class="form-input" style="padding: 1.2rem; border-radius: 16px;" placeholder="e.g. 123 Main St, City">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 800; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px;">Post Code (Mandatory)</label>
+                        <input type="text" id="edit-postcode" class="form-input" style="padding: 1.2rem; border-radius: 16px;" placeholder="e.g. 90210">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 3rem; padding-bottom: 2rem; border-bottom: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.05);">
+                    <label class="form-label" style="font-weight: 800; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px;">Bank Account Number (Mandatory)</label>
+                    <input type="password" id="edit-bank" class="form-input" style="padding: 1.2rem; border-radius: 16px; letter-spacing: 2px;" placeholder="••••••••••••••••">
+                </div>
+
+                <!-- DOCUMENTS UPLOAD -->
+                <h3 style="font-size: 1.3rem; font-weight: 900; margin-bottom: 1.5rem;"><i data-lucide="file-check" style="width: 20px; margin-right: 10px; color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));"></i> Mandatory Verification Documents</h3>
+                <div class="form-grid" style="margin-bottom: 3rem; padding-bottom: 2rem; border-bottom: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.05);">
+                    <div class="glass-card" style="padding: 2rem; text-align: center; border: 2px dashed hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.2); cursor: pointer;" onclick="document.getElementById('edit-cv-input').click()">
+                        <i data-lucide="file-text" style="width: 40px; height: 40px; margin-bottom: 1rem; color: hsl(var(--h-primary), var(--s-primary), var(--l-primary)); opacity: 0.5;"></i>
+                        <h4 style="font-weight: 800; margin-bottom: 0.5rem;">Resume / CV</h4>
+                        <p style="font-size: 0.8rem; opacity: 0.5; margin-bottom: 1rem;" id="cv-status">PDF or Image</p>
+                        <button class="btn btn-outline" style="border-radius: 10px; font-size: 0.8rem;">Upload CV</button>
+                        <input type="file" id="edit-cv-input" style="display: none;" accept="image/*,application/pdf" onchange="handleDocUpload(this, 'cv')">
+                    </div>
+
+                    <div class="glass-card" style="padding: 2rem; text-align: center; border: 2px dashed hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.2); cursor: pointer;" onclick="document.getElementById('edit-id-input').click()">
+                        <i data-lucide="credit-card" style="width: 40px; height: 40px; margin-bottom: 1rem; color: hsl(var(--h-primary), var(--s-primary), var(--l-primary)); opacity: 0.5;"></i>
+                        <h4 style="font-weight: 800; margin-bottom: 0.5rem;">Citizenship / Passport</h4>
+                        <p style="font-size: 0.8rem; opacity: 0.5; margin-bottom: 1rem;" id="id-status">Clear Photo or Scan</p>
+                        <button class="btn btn-outline" style="border-radius: 10px; font-size: 0.8rem;">Upload ID</button>
+                        <input type="file" id="edit-id-input" style="display: none;" accept="image/*" onchange="handleDocUpload(this, 'id')">
+                    </div>
+                </div>
+
+                <div class="form-grid" style="margin-bottom: 2rem;">
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 800; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px;">Work History (Bullet Points)</label>
+                        <textarea id="edit-experience" class="form-input" style="min-height: 120px; padding: 1.2rem; border-radius: 16px;" placeholder="Role | Company | Duration | Description"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" style="font-weight: 800; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 1px;">Education</label>
+                        <textarea id="edit-education" class="form-input" style="min-height: 120px; padding: 1.2rem; border-radius: 16px;" placeholder="School | Degree | Year"></textarea>
+                    </div>
+                </div>
+
+                <div id="portfolio-editor-section" style="margin-top: 2rem; padding-top: 3rem; border-top: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.05);">
+                    <h3 style="font-size: 1.3rem; font-weight: 900; margin-bottom: 2rem;"><i data-lucide="layers" style="width: 20px; margin-right: 10px; color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));"></i> Add Portfolio Item</h3>
+                    
+                    <!-- Type Selector -->
+                    <div style="display: flex; gap: 10px; margin-bottom: 2rem;">
+                        <button class="btn btn-primary portfolio-type-btn active" id="ptype-photo" onclick="setPortfolioType('photo')" style="flex: 1; padding: 1rem; border-radius: 14px; font-weight: 800; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                            <i data-lucide="image" style="width: 18px;"></i> Photo
+                        </button>
+                        <button class="btn btn-outline portfolio-type-btn" id="ptype-file" onclick="setPortfolioType('file')" style="flex: 1; padding: 1rem; border-radius: 14px; font-weight: 800; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                            <i data-lucide="file-text" style="width: 18px;"></i> File / PDF
+                        </button>
+                        <button class="btn btn-outline portfolio-type-btn" id="ptype-web" onclick="setPortfolioType('web')" style="flex: 1; padding: 1rem; border-radius: 14px; font-weight: 800; font-size: 0.85rem; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                            <i data-lucide="globe" style="width: 18px;"></i> Website
+                        </button>
+                    </div>
+
+                    <!-- Photo Upload -->
+                    <div id="portfolio-input-photo" class="glass-card" style="padding: 2.5rem; background: hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.03); margin-bottom: 2rem; border: 2px dashed hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.15);">
+                        <div style="display: grid; grid-template-columns: 100px 1fr auto; gap: 1.5rem; align-items: center;">
+                            <div id="prj-img-preview" onclick="document.getElementById('prj-img-input').click()" style="height: 80px; background: white; border-radius: 16px; border: 2px dashed rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden;">
+                                <i data-lucide="plus" style="opacity: 0.3;"></i>
+                            </div>
+                            <input type="file" id="prj-img-input" style="display: none;" accept="image/*" onchange="previewProjectImage(this)">
+                            <div class="form-group" style="margin-bottom: 0;"><input type="text" id="prj-name" class="form-input" style="padding: 1rem; border-radius: 12px;" placeholder="Photo Title"></div>
+                            <button class="btn btn-primary" style="height: 55px; width: 55px; border-radius: 14px; display: flex; align-items: center; justify-content: center;" onclick="addPortfolioProject()"><i data-lucide="plus" style="width: 28px;"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- File/PDF Upload -->
+                    <div id="portfolio-input-file" class="glass-card" style="padding: 2.5rem; background: hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.03); margin-bottom: 2rem; border: 2px dashed hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.15); display: none;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 1.5rem; align-items: center;">
+                            <div class="form-group" style="margin-bottom: 0;"><input type="text" id="prj-file-name" class="form-input" style="padding: 1rem; border-radius: 12px;" placeholder="Document Title"></div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <div onclick="document.getElementById('prj-file-input').click()" class="form-input" style="padding: 1rem; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 8px; opacity: 0.6;">
+                                    <i data-lucide="upload" style="width: 16px;"></i> <span id="prj-file-label">Choose PDF or File</span>
+                                </div>
+                                <input type="file" id="prj-file-input" style="display: none;" accept=".pdf,image/*,.doc,.docx" onchange="previewProjectFile(this)">
+                            </div>
+                            <button class="btn btn-primary" style="height: 55px; width: 55px; border-radius: 14px; display: flex; align-items: center; justify-content: center;" onclick="addPortfolioFile()"><i data-lucide="plus" style="width: 28px;"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Website URL -->
+                    <div id="portfolio-input-web" class="glass-card" style="padding: 2.5rem; background: hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.03); margin-bottom: 2rem; border: 2px dashed hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.15); display: none;">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 1.5rem; align-items: center;">
+                            <div class="form-group" style="margin-bottom: 0;"><input type="text" id="prj-web-name" class="form-input" style="padding: 1rem; border-radius: 12px;" placeholder="Website Title"></div>
+                            <div class="form-group" style="margin-bottom: 0;"><input type="url" id="prj-web-url" class="form-input" style="padding: 1rem; border-radius: 12px;" placeholder="https://example.com"></div>
+                            <button class="btn btn-primary" style="height: 55px; width: 55px; border-radius: 14px; display: flex; align-items: center; justify-content: center;" onclick="addPortfolioWebsite()"><i data-lucide="plus" style="width: 28px;"></i></button>
+                        </div>
+                    </div>
+
+                    <div id="edit-portfolio-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem;"></div>
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-top: 4rem;">
+                    <button class="btn btn-primary" style="flex: 1; padding: 1.4rem; font-weight: 900; border-radius: 18px;" onclick="saveProfileChanges()">SAVE CHANGES</button>
+                    <button class="btn btn-outline" style="padding: 1.4rem 2rem; font-weight: 900; border-radius: 18px;" onclick="toggleEditMode(false)">CANCEL</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Project Launcher Modal (Employer Only) -->
+    <div id="launcher-modal" class="modal-overlay">
+        <div class="glass-card modal-card" style="padding: 4rem; max-width: 650px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem;">
+                <h2 style="font-size: 2.25rem; font-weight: 900; letter-spacing: -2px;"><i data-lucide="rocket" style="margin-right: 15px; color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));"></i> Mission Launcher</h2>
+                <button onclick="closeLauncher()" class="modal-close">&times;</button>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 2rem;">
+                <label class="form-label" style="font-weight: 800; font-size: 0.85rem; letter-spacing: 1px; text-transform: uppercase;">Engagement Tier</label>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                    <button class="btn btn-outline role-tab-static active" id="tier-freelance" onclick="setPostType(this, 'freelance')" style="font-size: 0.8rem; font-weight: 800; padding: 1rem;">FREELANCE</button>
+                    <button class="btn btn-outline role-tab-static" id="tier-intern" onclick="setPostType(this, 'intern')" style="font-size: 0.8rem; font-weight: 800; padding: 1rem;">INTERNSHIP</button>
+                    <button class="btn btn-outline role-tab-static" id="tier-job" onclick="setPostType(this, 'job')" style="font-size: 0.8rem; font-weight: 800; padding: 1rem;">GLOBAL JOB</button>
+                </div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">Mission Title</label>
+                    <input type="text" id="post-title" class="form-input" style="padding: 1.2rem; border-radius: 14px;" placeholder="e.g. Senior Backend Architect">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Financial Budget</label>
+                    <input type="text" id="post-budget" class="form-input" style="padding: 1.2rem; border-radius: 14px;" placeholder="e.g. $5,000">
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 2.5rem;">
+                <label class="form-label">Mission Brief</label>
+                <textarea id="post-desc" class="form-input" style="min-height: 150px; padding: 1.2rem; border-radius: 14px;" placeholder="Outline the technical requirements and career outcomes..."></textarea>
+            </div>
+
+            <button class="btn btn-primary" style="width: 100%; padding: 1.4rem; font-weight: 900; border-radius: 18px; box-shadow: 0 10px 20px hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.2);" onclick="submitProject()">LAUNCH TO MARKETPLACE ✨</button>
+        </div>
+    </div>
+
+    <footer style="margin-top: 4rem;">
+        <div class="container" style="text-align: center; opacity: 0.5;">
+            <p>&copy; 2026 Flexwork Professional Marketplace.</p>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        let selectedType = 'freelance';
+        window.setPostType = function(el, type) {
+            selectedType = type;
+            if (el) {
+                document.querySelectorAll('.role-tab-static').forEach(b => b.classList.remove('active'));
+                el.classList.add('active');
+            } else {
+                // Handle direct call from dashboard
+                document.querySelectorAll('.role-tab-static').forEach(b => b.classList.remove('active'));
+                const btn = document.getElementById('tier-' + type);
+                if (btn) btn.classList.add('active');
+            }
+        };
+
+        // Modal Control
+        window.openLauncher = function() {
+            if (currentUser.role !== 'company') {
+                window.showToast('Access Denied: Only Hosts can broadcast missions.', 'error');
+                return;
+            }
+            document.getElementById('launcher-modal').classList.add('active');
+        };
+        window.closeLauncher = function() {
+            document.getElementById('launcher-modal').classList.remove('active');
+        };
+
+        window.submitProject = function() {
+            const title = document.getElementById('post-title');
+            const bug = document.getElementById('post-budget');
+            const desc = document.getElementById('post-desc');
+
+            if (!title.value || !desc.value) {
+                window.showToast('Please define the mission title and description.', 'error');
+                return;
+            }
+
+            const jobs = JSON.parse(localStorage.getItem('flexwork_jobs')) || [];
+            const newJob = {
+                id: Date.now(),
+                title: title.value,
+                budget: bug.value,
+                desc: desc.value,
+                type: selectedType, // Save classification
+                postedAt: 'Just now',
+                isNew: true,
+                ownerId: currentUser.id
+            };
+
+            jobs.unshift(newJob);
+            localStorage.setItem('flexwork_jobs', JSON.stringify(jobs));
+            
+            // Clear inputs
+            title.value = ''; bug.value = ''; desc.value = '';
+            closeLauncher();
+            window.showToast('Mission Broadcast Active! 🚀');
+            initProfile(); // Refresh stats
+        };
+        let pList = (currentUser && currentUser.portfolio) || [];
+        let currentPrjImg = null;
+
+        function initProfile() {
+            if (!currentUser) return;
+
+            // Ensure profile fields exist
+            currentUser.hourly_rate = currentUser.hourly_rate || '25.00';
+            currentUser.skills = currentUser.skills || ['Web Development', 'Design', 'Strategy'];
+            currentUser.experience = currentUser.experience || [{ role: 'Senior Professional', company: 'Self Employed', duration: '2020 - Present', desc: 'Providing elite services to global clients.' }];
+            currentUser.education = currentUser.education || [{ school: 'Global University', degree: 'B.S. Expert Field', year: '2016-2020' }];
+            if (!currentUser.portfolio) currentUser.portfolio = [];
+
+            // Populate Edit Form
+            document.getElementById('edit-name').value = currentUser.name || '';
+            document.getElementById('edit-title').value = currentUser.title || '';
+            document.getElementById('edit-bio').value = currentUser.bio || '';
+            document.getElementById('edit-rate').value = currentUser.hourly_rate || '';
+            document.getElementById('edit-earnings').value = currentUser.earnings || 0;
+            document.getElementById('edit-skills').value = (currentUser.skills || []).join(', ');
+            
+            // New Mandatory Fields
+            document.getElementById('edit-address').value = currentUser.address || '';
+            document.getElementById('edit-postcode').value = currentUser.postcode || '';
+            document.getElementById('edit-bank').value = currentUser.bank_connection || '';
+            document.getElementById('edit-level').value = currentUser.level || 'Junior';
+            
+            // Update CV/ID upload status
+            if (currentUser.resume_cv) document.getElementById('cv-status').innerHTML = `<span style="color: hsl(var(--h-success), var(--s-success), var(--l-success)); font-weight: 800;">Uploaded: ${currentUser.resume_cv.name}</span>`;
+            if (currentUser.documents && currentUser.documents.length > 0) document.getElementById('id-status').innerHTML = `<span style="color: hsl(var(--h-success), var(--s-success), var(--l-success)); font-weight: 800;">ID Verified</span>`;
+
+            
+            // Convert objects back to text for textareas
+            document.getElementById('edit-experience').value = (currentUser.experience || [])
+                .map(e => `${e.role} | ${e.company} | ${e.duration} | ${e.desc}`).join('\n');
+            document.getElementById('edit-education').value = (currentUser.education || [])
+                .map(e => `${e.school} | ${e.degree} | ${e.year}`).join('\n');
+
+            document.getElementById('display-name').textContent = currentUser.name || 'Anonymous';
+            document.getElementById('display-role').textContent = currentUser.title || currentUser.role.toUpperCase();
+
+            // Populate View Mode
+            document.getElementById('view-name').textContent = currentUser.name || 'Anonymous';
+            document.getElementById('view-title').textContent = currentUser.title || 'Professional Expert';
+            document.getElementById('view-bio').textContent = currentUser.bio || 'No overview provided yet.';
+            document.getElementById('view-rate').textContent = '$' + currentUser.hourly_rate;
+            
+            // Populate Public View Data (Bank & Gov ID stay private)
+            document.getElementById('view-address-full').textContent = currentUser.address || 'Not provided';
+            if (currentUser.resume_cv) {
+                document.getElementById('view-docs-status').innerHTML = `<a href="${currentUser.resume_cv.content}" target="_blank" style="color: hsl(var(--h-primary), var(--s-primary), var(--l-primary)); text-decoration: underline; font-weight: 800;">View ${currentUser.resume_cv.name}</a>`;
+                document.getElementById('view-docs-status').style.opacity = '1';
+            } else {
+                document.getElementById('view-docs-status').textContent = 'Not uploaded';
+                document.getElementById('view-docs-status').style.opacity = '0.5';
+            }
+
+            document.getElementById('view-earnings').textContent = '$' + (currentUser.earnings || 0).toLocaleString();
+            const dashEarnings = document.getElementById('stat-total-earnings');
+            if (dashEarnings) dashEarnings.textContent = '$' + (currentUser.earnings || 0).toLocaleString();
+            const dashLevel = document.getElementById('stat-jobs-completed');
+            if (dashLevel) dashLevel.textContent = currentUser.level || 'Junior';
+
+            if (currentUser.role === 'worker') {
+                const giverView = document.getElementById('giver-view');
+                if (giverView) giverView.style.display = 'none';
+                renderWorkerApplications();
+            } else {
+                document.getElementById('worker-dashboard').style.display = 'none';
+                document.getElementById('company-proposals').style.display = 'block';
+                renderCompanyProposals();
+                // Only show giver-view if company
+                const giverView = document.getElementById('giver-view');
+                if (giverView) giverView.style.display = 'block';
+            }
+
+            if (currentUser.address) {
+                document.getElementById('view-location').textContent = currentUser.address + (currentUser.postcode ? `, ${currentUser.postcode}` : '');
+            } else {
+                document.getElementById('view-location').textContent = 'Global Talent';
+            }
+            
+            if (currentUser.avatar) {
+                document.getElementById('view-avatar').innerHTML = `<img src="${currentUser.avatar}" style="width:100%; height:100%; object-fit:cover;">`;
+            } else {
+                document.getElementById('view-avatar').innerHTML = `<span style="font-size: 3rem; color: white; font-weight: 800;">${(currentUser.name && currentUser.name[0]) || 'U'}</span>`;
+            }
+
+            // Skills
+            const skillsContainer = document.getElementById('view-skills');
+            if (currentUser.skills.length > 0) {
+                skillsContainer.innerHTML = currentUser.skills.map(s => `<span style="padding: 8px 16px; background: hsla(var(--h-text), var(--s-text), var(--l-text), 0.04); border: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.08); border-radius: 100px; font-size: 0.9rem; font-weight: 600;">${s}</span>`).join('');
+            } else {
+                skillsContainer.innerHTML = '<span style="opacity: 0.5;">No skills listed.</span>';
+            }
+
+            // Work History
+            const expContainer = document.getElementById('view-experience');
+            if (currentUser.experience.length > 0) {
+                expContainer.innerHTML = currentUser.experience.map(e => `
+                    <div style="border-bottom: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.05); padding-bottom: 1.5rem; margin-bottom: 1.5rem;">
+                        <h4 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 0.25rem;">${e.role}</h4>
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; opacity: 0.6; font-size: 0.9rem; font-weight: 600;">
+                            <span>${e.company}</span> • <span>${e.duration}</span>
+                        </div>
+                        <p style="opacity: 0.8; line-height: 1.6;">${e.desc}</p>
+                    </div>
+                `).join('');
+            } else {
+                expContainer.innerHTML = '<span style="opacity: 0.5;">No work history added.</span>';
+            }
+
+            // Education
+            const eduContainer = document.getElementById('view-education');
+            if (currentUser.education.length > 0) {
+                eduContainer.innerHTML = currentUser.education.map(e => `
+                    <div>
+                        <h4 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 0.25rem;">${e.school}</h4>
+                        <div style="opacity: 0.8; font-weight: 600; margin-bottom: 0.25rem;">${e.degree}</div>
+                        <div style="opacity: 0.5; font-size: 0.85rem;">${e.year}</div>
+                    </div>
+                `).join('');
+            } else {
+                eduContainer.innerHTML = '<span style="opacity: 0.5;">No education history added.</span>';
+            }
+
+            // Render view portfolio
+            const portSection = document.getElementById('view-portfolio-section');
+            const portGrid = document.getElementById('view-portfolio-grid');
+            if (portSection) portSection.style.display = 'block'; // Always visible
+            
+            if (currentUser.portfolio && currentUser.portfolio.length > 0) {
+                portGrid.style.display = 'grid';
+                portGrid.innerHTML = currentUser.portfolio.map(p => {
+                    let visualContent = '';
+                    let clickAction = '';
+                    let linkStr = '';
+                    
+                    if (p.ptype === 'file') {
+                        visualContent = `<div style="display:flex;align-items:center;justify-content:center;height:100%; background: hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.1); color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));"><i data-lucide="file-text" style="width:30px;"></i></div>`;
+                        clickAction = `href="${p.link}" target="_blank" download="${p.fileName || 'document'}"`;
+                        linkStr = p.fileName || 'Downloadable File';
+                    } else if (p.ptype === 'web') {
+                        visualContent = `<div style="display:flex;align-items:center;justify-content:center;height:100%; background: hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.1); color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));"><i data-lucide="globe" style="width:30px;"></i></div>`;
+                        clickAction = `href="${p.link}" target="_blank"`;
+                        linkStr = p.link;
+                    } else {
+                        visualContent = p.image ? `<img src="${p.image}" style="width:100%; height:100%; object-fit:cover;">` : `<div style="display:flex;align-items:center;justify-content:center;height:100%"><i data-lucide="image" style="width:40px; opacity:0.1"></i></div>`;
+                        clickAction = p.image ? `href="${p.image}" target="_blank"` : `href="#"`;
+                        linkStr = 'Image File';
+                    }
+
+                    return `
+                        <div class="glass-card hover-lift" style="overflow: hidden; padding: 0;">
+                            <div style="height: 160px; background: hsla(var(--h-text), var(--s-text), var(--l-text), 0.03); position: relative; overflow: hidden;">
+                                 ${visualContent}
+                                 <a ${clickAction} style="position: absolute; top: 15px; right: 15px; background: white; border-radius: 50%; padding: 10px; display: flex; align-items:center; justify-content:center; box-shadow: 0 5px 15px rgba(0,0,0,0.1); color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));">
+                                     <i data-lucide="arrow-up-right" style="width:18px;"></i>
+                                 </a>
+                            </div>
+                            <div style="padding: 1.5rem;">
+                                <div style="font-weight: 800; font-size: 1.1rem; margin-bottom: 0.25rem;">${p.name}</div>
+                                <div style="font-size: 0.85rem; opacity: 0.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${linkStr}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                portGrid.style.display = 'block';
+                portGrid.innerHTML = '<span style="opacity: 0.5;">No portfolio items added yet.</span>';
+            }
+
+            // Role-based UI Toggling
+            const dashTitle = document.getElementById('dashboard-title');
+            const workerDash = document.getElementById('worker-dashboard');
+            const giverDash = document.getElementById('giver-dashboard');
+            const portfolioEditor = document.getElementById('portfolio-editor-section');
+
+            if (currentUser.role === 'company') {
+                dashTitle.setAttribute('data-i18n', 'dash_employer');
+                dashTitle.textContent = translations[localStorage.getItem('flexwork_lang') || 'en'].dash_employer;
+                workerDash.style.display = 'none';
+                giverDash.style.display = 'block';
+
+                // Authority Gate Logic
+                const eligGate = document.getElementById('eligibility-gate');
+                const auditGate = document.getElementById('audit-pending');
+                const giverTools = document.getElementById('giver-tools');
+                
+                // Calculate completion to ensure 100%
+                let score = 0;
+                const fields = ['name', 'address', 'postcode', 'bank_connection', 'avatar'];
+                fields.forEach(f => { if (currentUser[f] && currentUser[f].trim() !== '') score += 15; });
+                if (currentUser.resume_cv) score += 10;
+                if (currentUser.documents && currentUser.documents.length > 0) score += 15;
+                score = Math.min(score, 100);
+
+                if (!currentUser.isPaid) {
+                    eligGate.style.display = 'block';
+                    const payBtn = document.getElementById('simulate-pay-btn');
+                    if (score < 100) {
+                        payBtn.disabled = true;
+                        payBtn.innerHTML = '<i data-lucide="lock" style="width: 20px;"></i> Profile Incomplete (Requires 100%)';
+                        payBtn.style.opacity = '0.5';
+                        payBtn.style.cursor = 'not-allowed';
+                    } else {
+                        payBtn.disabled = false;
+                        payBtn.innerHTML = 'Execute Eligibility Contribution ($3.00)';
+                        payBtn.style.opacity = '1';
+                        payBtn.style.cursor = 'pointer';
+                    }
+                } else if (currentUser.status !== 'verified') {
+                    auditGate.style.display = 'block';
+                } else {
+                    giverTools.style.display = 'block';
+                    
+                    // Update dynamic stats for Givers
+                    const jobs = JSON.parse(localStorage.getItem('flexwork_jobs')) || [];
+                    const myJobs = jobs.filter(j => j.ownerId === currentUser.id);
+                    const statProjects = document.getElementById('stat-active-projects');
+                    const statProposals = document.getElementById('stat-proposals');
+                    if (statProjects) statProjects.textContent = myJobs.length;
+                    if (statProposals) statProposals.textContent = Math.floor(myJobs.length * 2.5);
+                }
+            } else {
+                dashTitle.setAttribute('data-i18n', 'dash_worker');
+                dashTitle.textContent = translations[localStorage.getItem('flexwork_lang') || 'en'].dash_worker;
+                workerDash.style.display = 'block';
+                giverDash.style.display = 'none';
+            }
+            
+            // Ensure portfolio list is always updated and rendered for Edit Mode
+            portfolioEditor.style.display = 'block';
+            pList = currentUser.portfolio || [];
+            renderPortfolio();
+        } // End of initProfile()
+
+        window.handleStaticPaymentSubmit = function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('simulate-pay-btn');
+            btn.innerHTML = `<i data-lucide="lock" class="pulse" style="width:20px;"></i> Processing Secure Payload...`;
+            btn.disabled = true;
+            if(window.lucide) lucide.createIcons();
+
+            setTimeout(() => {
+                document.getElementById('payment-widget-container').innerHTML = `
+                    <div style="padding: 3rem; text-align: center; color: hsl(140, 70%, 40%); height: 100%; display: flex; flex-direction: column; justify-content: center;">
+                        <div style="width: 80px; height: 80px; background: hsla(140, 70%, 50%, 0.1); border-radius: 50%; margin: 0 auto 1.5rem; display: flex; align-items: center; justify-content: center;">
+                            <i data-lucide="check-circle" style="width: 40px; height: 40px;" class="pulse"></i>
+                        </div>
+                        <h2 style="font-size: 1.8rem; font-weight: 900; margin-bottom: 10px;">Payment Authorized</h2>
+                        <p style="opacity: 0.8; font-weight: 700;">Secured by Flexwork Escrow.</p>
+                    </div>
+                `;
+                if(window.lucide) lucide.createIcons();
+                
+                setTimeout(() => {
+                    handleStaticPayment();
+                }, 1500);
+            }, 2500);
+        };
+
+        window.handleStaticPayment = function() {
+            currentUser.isPaid = true;
+            saveProfileChanges(true); // Silent save
+            window.showToast('Payment successful! Your account is now in Audit. 🛡️');
+            setTimeout(() => location.reload(), 1500);
+        };
+
+        window.previewProjectImage = function(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    currentPrjImg = e.target.result;
+                    document.getElementById('prj-img-preview').innerHTML = `<img src="${e.target.result}" style="width:100%; height:100%; object-fit:cover;">`;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        };
+
+        function renderPortfolio() {
+            const sidebar = document.getElementById('portfolio-list');
+            const mainGrid = document.getElementById('elite-portfolio-grid');
+            const editor = document.getElementById('edit-portfolio-list');
+            if(!mainGrid && !editor) return;
+            
+            if (sidebar) sidebar.innerHTML = '';
+            if (mainGrid) mainGrid.innerHTML = '';
+            if (editor) editor.innerHTML = '';
+
+            pList.forEach((p, idx) => {
+                // Determine icon and visual based on type
+                let iconStr = '';
+                let visualContent = '';
+                let clickAction = '';
+                let linkStr = '';
+                
+                if (p.ptype === 'file') {
+                    iconStr = `<i data-lucide="file-text" style="width:14px;"></i>`;
+                    visualContent = `<div style="display:flex;align-items:center;justify-content:center;height:100%; background: hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.1); color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));"><i data-lucide="file-text" style="width:30px;"></i></div>`;
+                    clickAction = `href="${p.link}" target="_blank" download="${p.fileName || 'document'}"`;
+                    linkStr = p.fileName || 'Downloadable File';
+                } else if (p.ptype === 'web') {
+                    iconStr = `<i data-lucide="globe" style="width:14px;"></i>`;
+                    visualContent = `<div style="display:flex;align-items:center;justify-content:center;height:100%; background: hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.1); color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));"><i data-lucide="globe" style="width:30px;"></i></div>`;
+                    clickAction = `href="${p.link}" target="_blank"`;
+                    linkStr = p.link;
+                } else {
+                    // Default to photo (legacy support)
+                    iconStr = p.image ? `<img src="${p.image}" style="width:100%; height:100%; object-fit:cover;">` : `<i data-lucide="image" style="width:14px;"></i>`;
+                    visualContent = p.image ? `<img src="${p.image}" style="width:100%; height:100%; object-fit:cover;">` : `<div style="display:flex;align-items:center;justify-content:center;height:100%"><i data-lucide="image" style="width:40px; opacity:0.1"></i></div>`;
+                    clickAction = p.image ? `href="${p.image}" target="_blank"` : `href="#"`;
+                    linkStr = 'Image File';
+                }
+
+                // Sidebar Mini Grid
+                if (sidebar) {
+                    sidebar.innerHTML += `
+                        <div style="height: 50px; background: hsla(var(--h-text), var(--s-text), var(--l-text), 0.03); border-radius: 8px; overflow: hidden; border: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.05); display: flex; align-items: center; justify-content: center; color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));">
+                            ${iconStr}
+                        </div>
+                    `;
+                }
+
+                // Main Content Elite Showcase
+                if (mainGrid) {
+                    mainGrid.innerHTML += `
+                        <div class="glass-card hover-lift" style="overflow: hidden; padding: 0;">
+                            <div style="height: 160px; background: hsla(var(--h-text), var(--s-text), var(--l-text), 0.03); position: relative; overflow: hidden;">
+                                 ${visualContent}
+                                 <a ${clickAction} style="position: absolute; top: 15px; right: 15px; background: white; border-radius: 50%; padding: 10px; display: flex; align-items:center; justify-content:center; box-shadow: 0 5px 15px rgba(0,0,0,0.1); color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));">
+                                     <i data-lucide="arrow-up-right" style="width:18px;"></i>
+                                 </a>
+                            </div>
+                            <div style="padding: 1.5rem;">
+                                <div style="font-weight: 800; font-size: 1.1rem; margin-bottom: 0.25rem;">${p.name}</div>
+                                <div style="font-size: 0.85rem; opacity: 0.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${linkStr}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // Editor View
+                if (editor) {
+                    editor.innerHTML += `
+                        <div class="glass-card" style="padding: 1rem; display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 40px; height: 40px; border-radius: 8px; overflow: hidden; flex-shrink: 0; background: hsla(var(--h-text), var(--s-text), var(--l-text), 0.03); display: flex; align-items: center; justify-content: center; color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));">
+                                 ${iconStr}
+                            </div>
+                            <div style="flex: 1; min-width: 0;">
+                                <div style="font-weight: 700; font-size: 0.85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${p.name}</div>
+                                <div style="font-size: 0.7rem; opacity: 0.5; text-transform: uppercase; font-weight: 800;">${p.ptype || 'photo'}</div>
+                            </div>
+                            <button onclick="removePrj(${idx})" style="color: red; border: none; background: none; cursor: pointer; font-size: 1.5rem;">&times;</button>
+                        </div>
+                    `;
+                }
+            });
+
+            if(window.lucide) lucide.createIcons();
+            updateCompletion();
+        }
+
+        function renderWorkerApplications() {
+            const apps = JSON.parse(localStorage.getItem('flexwork_applications')) || [];
+            const container = document.getElementById('applications-list');
+            if(!container) return;
+            const myApps = apps.filter(a => a.userId === currentUser.id);
+            
+            if (myApps.length === 0) {
+                container.innerHTML = '<div class="glass-card" style="padding: 2rem; text-align: center; opacity: 0.5;">No active applications found.</div>';
+                return;
+            }
+
+            container.innerHTML = myApps.map(a => `
+                <div class="glass-card" style="padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid ${a.status === 'completed' ? '#22c55e' : '#3b82f6'};">
+                    <div>
+                        <h4 style="font-weight: 800; font-size: 1.1rem;">${a.jobTitle}</h4>
+                        <p style="font-size: 0.85rem; opacity: 0.6; margin-top: 4px;">Status: <span style="font-weight: 800; text-transform: uppercase; color: ${a.status === 'completed' ? '#22c55e' : '#3b82f6'}">${a.status}</span></p>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 0.75rem; opacity: 0.4;">${new Date(a.appliedAt || Date.now()).toLocaleDateString()}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderCompanyProposals() {
+            const apps = JSON.parse(localStorage.getItem('flexwork_applications')) || [];
+            const jobs = JSON.parse(localStorage.getItem('flexwork_jobs')) || [];
+            const users = JSON.parse(localStorage.getItem('flexwork_users')) || [];
+            const container = document.getElementById('proposals-list');
+            if(!container) return;
+            
+            // Get jobs posted by this company
+            const myJobs = jobs.filter(j => j.company === currentUser.name || String(j.ownerId) === String(currentUser.id));
+            const myJobIds = myJobs.map(j => String(j.id));
+            
+            const myProposals = apps.filter(a => myJobIds.includes(String(a.jobId)));
+
+            if (myProposals.length === 0) {
+                container.innerHTML = '<div class="glass-card" style="padding: 2rem; text-align: center; opacity: 0.5;">No proposals received yet.</div>';
+                return;
+            }
+
+            container.innerHTML = myProposals.map(a => {
+                const applicant = users.find(u => u.id === a.userId);
+                return `
+                    <div class="glass-card" style="padding: 2rem; margin-bottom: 1rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem;">
+                            <div>
+                                <h4 style="font-weight: 900; font-size: 1.2rem;">${a.jobTitle}</h4>
+                                <p style="font-size: 0.9rem; color: hsl(var(--h-primary), var(--s-primary), var(--l-primary)); font-weight: 800;">Applicant: ${applicant?.name || 'Unknown Talent'}</p>
+                            </div>
+                            <div class="badge" style="background: hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.1); color: hsl(var(--h-primary), var(--s-primary), var(--l-primary)); font-weight: 900;">${a.status.toUpperCase()}</div>
+                        </div>
+                        <div style="background: hsla(var(--h-text), var(--s-text), var(--l-text), 0.03); padding: 1.5rem; border-radius: 12px; font-size: 0.95rem; line-height: 1.6; margin-bottom: 1.5rem;">
+                            "${a.proposal}"
+                        </div>
+                        ${a.status === 'pending' ? `
+                            <div style="display: flex; gap: 10px;">
+                                <button class="btn btn-primary" style="padding: 0.7rem 1.5rem; font-size: 0.85rem;" onclick="completeProposal('${a.id}', '${a.userId}', 500)">Complete Mission & Pay $500</button>
+                                <button class="btn btn-outline" style="padding: 0.7rem 1.5rem; font-size: 0.85rem; border-color: #ef4444; color: #ef4444;" onclick="rejectProposal('${a.id}')">Reject</button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.completeProposal = function(appId, workerId, amount) {
+            const apps = JSON.parse(localStorage.getItem('flexwork_applications')) || [];
+            const users = JSON.parse(localStorage.getItem('flexwork_users')) || [];
+            
+            // Update application status
+            const appIdx = apps.findIndex(a => String(a.id) === String(appId));
+            if (appIdx !== -1) apps[appIdx].status = 'completed';
+            
+            // Update worker earnings
+            const userIdx = users.findIndex(u => String(u.id) === String(workerId));
+            if (userIdx !== -1) {
+                users[userIdx].earnings = (users[userIdx].earnings || 0) + amount;
+                window.showToast(`✅ Mission completed! $${amount} released to ${users[userIdx].name}.`);
+            }
+
+            localStorage.setItem('flexwork_applications', JSON.stringify(apps));
+            localStorage.setItem('flexwork_users', JSON.stringify(users));
+            
+            renderCompanyProposals();
+        };
+
+        window.rejectProposal = function(appId) {
+            const apps = JSON.parse(localStorage.getItem('flexwork_applications')) || [];
+            const appIdx = apps.findIndex(a => String(a.id) === String(appId));
+            if (appIdx !== -1) apps[appIdx].status = 'rejected';
+            localStorage.setItem('flexwork_applications', JSON.stringify(apps));
+            renderCompanyProposals();
+        };
+
+        // --- PORTFOLIO TYPE SWITCHER ---
+        let currentPortfolioType = 'photo';
+        let currentPrjFile = null;
+
+        window.setPortfolioType = function(type) {
+            currentPortfolioType = type;
+            document.getElementById('portfolio-input-photo').style.display = type === 'photo' ? 'block' : 'none';
+            document.getElementById('portfolio-input-file').style.display = type === 'file' ? 'block' : 'none';
+            document.getElementById('portfolio-input-web').style.display = type === 'web' ? 'block' : 'none';
+            // Toggle button styles
+            document.querySelectorAll('.portfolio-type-btn').forEach(b => {
+                b.classList.remove('active');
+                b.className = b.className.replace('btn-primary', 'btn-outline');
+            });
+            const activeBtn = document.getElementById('ptype-' + type);
+            if (activeBtn) {
+                activeBtn.classList.add('active');
+                activeBtn.className = activeBtn.className.replace('btn-outline', 'btn-primary');
+            }
+            if(window.lucide) lucide.createIcons();
+        };
+
+        // --- ADD PHOTO PORTFOLIO ---
+        window.addPortfolioProject = function() {
+            const n = document.getElementById('prj-name');
+            if(n.value && currentPrjImg) {
+                pList.push({ name: n.value, link: '', image: currentPrjImg, ptype: 'photo' });
+                n.value = ''; currentPrjImg = null;
+                document.getElementById('prj-img-preview').innerHTML = `<i data-lucide="plus" style="opacity: 0.3;"></i>`;
+                renderPortfolio();
+                autoSavePortfolio();
+                window.showToast('Photo added to portfolio! 📸');
+            } else {
+                window.showToast('Please add a title and select a photo.', 'error');
+            }
+        }
+
+        // --- ADD FILE/PDF PORTFOLIO ---
+        window.previewProjectFile = function(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                document.getElementById('prj-file-label').textContent = file.name;
+                const reader = new FileReader();
+                reader.onload = (e) => { currentPrjFile = { name: file.name, content: e.target.result, type: file.type }; };
+                reader.readAsDataURL(input.files[0]);
+            }
+        };
+
+        window.addPortfolioFile = function() {
+            const n = document.getElementById('prj-file-name');
+            if(n.value && currentPrjFile) {
+                pList.push({ name: n.value, link: currentPrjFile.content, fileName: currentPrjFile.name, fileType: currentPrjFile.type, image: null, ptype: 'file' });
+                n.value = ''; currentPrjFile = null;
+                document.getElementById('prj-file-label').textContent = 'Choose PDF or File';
+                document.getElementById('prj-file-input').value = '';
+                renderPortfolio();
+                autoSavePortfolio();
+                window.showToast('Document added to portfolio! 📄');
+            } else {
+                window.showToast('Please add a title and select a file.', 'error');
+            }
+        };
+
+        // --- ADD WEBSITE PORTFOLIO ---
+        window.addPortfolioWebsite = function() {
+            const n = document.getElementById('prj-web-name');
+            const u = document.getElementById('prj-web-url');
+            if(n.value && u.value) {
+                pList.push({ name: n.value, link: u.value, image: null, ptype: 'web' });
+                n.value = ''; u.value = '';
+                renderPortfolio();
+                autoSavePortfolio();
+                window.showToast('Website added to portfolio! 🌐');
+            } else {
+                window.showToast('Please add a title and URL.', 'error');
+            }
+        };
+
+        // --- AUTO-SAVE PORTFOLIO TO LOCALSTORAGE ---
+        function autoSavePortfolio() {
+            currentUser.portfolio = pList;
+            try {
+                localStorage.setItem('flexwork_user', JSON.stringify(currentUser));
+                const all = JSON.parse(localStorage.getItem('flexwork_users')) || [];
+                const ix = all.findIndex(u => u.id === currentUser.id);
+                if(ix !== -1) {
+                    all[ix] = {...all[ix], ...currentUser};
+                    localStorage.setItem('flexwork_users', JSON.stringify(all));
+                }
+            } catch(e) {
+                if (e.name === 'QuotaExceededError') {
+                    window.showToast('Storage full! Remove items to free space.', 'error');
+                }
+            }
+        }
+
+        window.removePrj = function(idx) {
+            pList.splice(idx, 1);
+            renderPortfolio();
+            autoSavePortfolio();
+            window.showToast('Item removed from portfolio.');
+        }
+
+        function renderReputation() {
+            const badge = document.getElementById('reputation-badge');
+            if (currentUser.role === 'company') {
+                if (currentUser.status === 'verified') {
+                    badge.innerHTML = `<div class="badge-pill" style="background:#10b98115; color:#10b981; border:none; padding:8px 12px;"><i data-lucide="shield-check" style="width: 14px; margin-right: 6px;"></i> VERIFIED HOST</div>`;
+                } else if (currentUser.isPaid) {
+                    badge.innerHTML = `<div class="badge-pill" style="background:#3b82f615; color:#3b82f6; border:none; padding:8px 12px;"><i data-lucide="clock" style="width: 14px; margin-right: 6px;"></i> AUDIT PENDING</div>`;
+                } else {
+                    badge.innerHTML = `<div class="badge-pill" style="background:#f59e0b15; color:#f59e0b; border:none; padding:8px 12px;"><i data-lucide="shield-alert" style="width: 14px; margin-right: 6px;"></i> INELIGIBLE</div>`;
+                }
+            } else {
+                if (currentUser.status === 'verified') {
+                    badge.innerHTML = `<div class="badge-pill" style="background: hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.1); color: hsl(var(--h-primary), var(--s-primary), var(--l-primary)); border:none; padding:8px 12px;"><i data-lucide="award" style="width: 14px; margin-right: 6px;"></i> VERIFIED EXPERT</div>`;
+                } else {
+                    badge.innerHTML = `<div class="badge-pill" style="background:#6b728015; color:#6b7280; border:none; padding:8px 12px;"><i data-lucide="clock" style="width: 14px; margin-right: 6px;"></i> PENDING AUDIT</div>`;
+                }
+            }
+        }
+
+        function updateCompletion() {
+            let score = 0;
+            
+            // Core Identity (10 points each = 40)
+            const coreFields = ['name', 'title', 'bio', 'avatar'];
+            coreFields.forEach(f => {
+                if (currentUser[f] && typeof currentUser[f] === 'string' && currentUser[f].trim() !== '') score += 10;
+            });
+            
+            // Professional Details (10 points each = 20)
+            if (currentUser.skills && currentUser.skills.length > 0) score += 10;
+            if (currentUser.portfolio && currentUser.portfolio.length > 0) score += 10;
+            
+            // Mandatory Records & Docs (10 each for text, 5 each for files = 40)
+            const recordFields = ['address', 'postcode', 'bank_connection'];
+            recordFields.forEach(f => {
+                if (currentUser[f] && typeof currentUser[f] === 'string' && currentUser[f].trim() !== '') score += 10;
+            });
+            if (currentUser.resume_cv) score += 5;
+            if (currentUser.documents && currentUser.documents.length > 0) score += 5;
+            
+            // Cap at 100
+            score = Math.min(score, 100);
+            
+            const viewText = document.getElementById('view-completion-text');
+            const viewFill = document.getElementById('view-completion-fill');
+            const editText = document.getElementById('edit-completion-text');
+            const editFill = document.getElementById('edit-completion-fill');
+            
+            if (viewText) viewText.textContent = score + '%';
+            if (viewFill) viewFill.style.width = score + '%';
+            if (editText) editText.textContent = score + '%';
+            if (editFill) editFill.style.width = score + '%';
+        }
+
+        window.toggleEditMode = function(showEdit) {
+            document.getElementById('view-mode').style.display = showEdit ? 'none' : 'grid';
+            document.getElementById('edit-mode').style.display = showEdit ? 'grid' : 'none';
+            document.getElementById('btn-edit-profile').style.display = showEdit ? 'none' : 'flex';
+        };
+
+        window.saveProfileChanges = function(silent = false) {
+            // Read all form fields into currentUser
+            currentUser.name = document.getElementById('edit-name').value;
+            currentUser.title = document.getElementById('edit-title').value;
+            currentUser.bio = document.getElementById('edit-bio').value;
+            currentUser.hourly_rate = document.getElementById('edit-rate').value || '25.00';
+            currentUser.earnings = parseFloat(document.getElementById('edit-earnings').value) || 0;
+            currentUser.skills = document.getElementById('edit-skills').value.split(',').map(s => s.trim()).filter(s => s);
+            
+            // Mandatory Fields
+            currentUser.address = document.getElementById('edit-address').value;
+            currentUser.postcode = document.getElementById('edit-postcode').value;
+            if (document.getElementById('edit-bank').value) {
+                currentUser.bank_connection = document.getElementById('edit-bank').value;
+            }
+            currentUser.level = document.getElementById('edit-level').value;
+            
+            // Parse textareas back to objects
+            currentUser.experience = document.getElementById('edit-experience').value.split('\n').filter(line => line.trim()).map(line => {
+                const parts = line.split('|').map(p => p.trim());
+                return { role: parts[0] || '', company: parts[1] || '', duration: parts[2] || '', desc: parts[3] || '' };
+            });
+            currentUser.education = document.getElementById('edit-education').value.split('\n').filter(line => line.trim()).map(line => {
+                const parts = line.split('|').map(p => p.trim());
+                return { school: parts[0] || '', degree: parts[1] || '', year: parts[2] || '' };
+            });
+
+            currentUser.portfolio = pList;
+
+            // Persist to localStorage (both keys)
+            try {
+                localStorage.setItem('flexwork_user', JSON.stringify(currentUser));
+                const all = JSON.parse(localStorage.getItem('flexwork_users')) || [];
+                const ix = all.findIndex(u => u.id === currentUser.id);
+                if(ix !== -1) {
+                    all[ix] = {...all[ix], ...currentUser};
+                    localStorage.setItem('flexwork_users', JSON.stringify(all));
+                }
+            } catch(e) {
+                if (e.name === 'QuotaExceededError') {
+                    window.showToast('Storage limit reached! Try removing large files.', 'error');
+                    return;
+                }
+            }
+
+            if(!silent) {
+                // Switch back to view mode
+                toggleEditMode(false);
+                // Re-render the entire profile view with the new data
+                initProfile();
+                // Re-init icons after re-render
+                if(window.lucide) lucide.createIcons();
+                // Update completion bar
+                updateCompletion();
+                updateReputation();
+                // Show success feedback
+                window.showToast('Profile saved successfully! ✅');
+            }
+        }
+
+        function previewAvatar(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    currentUser.avatar = e.target.result;
+                    document.getElementById('avatar-display').innerHTML = `<img src="${e.target.result}" style="width:100%; height:100%; border-radius:50%; object-fit:cover;">`;
+                    saveProfileChanges(true);
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        window.handleDocUpload = function(input, type) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    if (type === 'cv') {
+                        currentUser.resume_cv = { name: file.name, type: file.type, content: e.target.result };
+                        document.getElementById('cv-status').innerHTML = `<span style="color: hsl(var(--h-success), var(--s-success), var(--l-success)); font-weight: 800;">Uploaded: ${file.name}</span>`;
+                    } else if (type === 'id') {
+                        currentUser.documents = currentUser.documents || [];
+                        currentUser.documents.push({ name: file.name, type: file.type, content: e.target.result });
+                        document.getElementById('id-status').innerHTML = `<span style="color: hsl(var(--h-success), var(--s-success), var(--l-success)); font-weight: 800;">ID Verified</span>`;
+                    }
+                    saveProfileChanges(true);
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initProfile);
+
+        // Live Sync with React App / Other Tabs
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'flexwork_user' || e.key === 'flexwork_users') {
+                const updatedUser = JSON.parse(localStorage.getItem('flexwork_user'));
+                if (updatedUser) {
+                    // Update global reference
+                    window.currentUser = updatedUser;
+                    // Re-run population
+                    initProfile();
+                    // Optional: Show a subtle toast if we are in view mode
+                    if (document.getElementById('view-mode').style.display !== 'none') {
+                        window.showToast('Profile updated from another session. ✨');
+                    }
+                }
+            }
+        });
+
+        // Initialize on load
+        initProfile();
+    </script>
+</body>
+</html>

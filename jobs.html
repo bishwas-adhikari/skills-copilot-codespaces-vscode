@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="title">Flexwork - Find Jobs</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+      (function() {
+        const theme = localStorage.getItem('flexwork_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        .jobs-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2rem;
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 2rem;
+            min-height: 80vh;
+        }
+
+        .filter-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+        }
+
+        .filter-group h4 {
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+            border-bottom: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.1);
+            padding-bottom: 0.5rem;
+        }
+
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 0.8rem;
+            color: hsl(var(--h-text-muted), var(--s-text-muted), var(--l-text-muted));
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+        
+        .filter-option input {
+            accent-color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));
+        }
+
+        .jobs-main {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .job-card-premium {
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .job-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .job-card-title {
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+            color: hsl(var(--h-text), var(--s-text), var(--l-text));
+        }
+
+        .job-card-meta {
+            display: flex;
+            gap: 1.5rem;
+            color: hsl(var(--h-text-muted), var(--s-text-muted), var(--l-text-muted));
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .job-card-meta span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .job-card-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .job-card-desc {
+            color: hsl(var(--h-text-muted), var(--s-text-muted), var(--l-text-muted));
+            line-height: 1.7;
+        }
+
+        .job-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .job-tag {
+            background: hsla(var(--h-text), var(--s-text), var(--l-text), 0.05);
+            padding: 0.3rem 0.8rem;
+            border-radius: var(--radius-pill);
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .job-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.05);
+            padding-top: 1.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .client-info {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .verified-badge {
+            color: hsl(140, 70%, 50%);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        @media (max-width: 900px) {
+            .jobs-layout { grid-template-columns: 1fr; }
+            .filter-sidebar { display: none; } /* Could be a toggle on mobile */
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo" style="display: flex; align-items: center; gap: 8px;">
+                <img src="images/logo.png" alt="FW Logo" style="height: 38px; width: auto; object-fit: contain;"> Flexwork.
+            </a>
+            <div class="nav-links">
+                <a href="index.html" data-i18n="nav_home">Home</a>
+                <a href="jobs.html?type=freelance" data-i18n="cat_freelance">Freelance</a>
+                <a href="jobs.html?type=intern" data-i18n="cat_intern">Intern</a>
+                <a href="jobs.html?type=job" data-i18n="cat_job">Job</a>
+                <a href="profile.html" data-i18n="nav_profile">Profile Hub</a>
+            </div>
+            
+            <div class="nav-controls settings-wrapper" id="settings-wrapper">
+                <button id="settings-toggle" class="btn btn-icon"><i data-lucide="settings" style="width: 20px; height: 20px;"></i></button>
+                <div class="settings-dropdown">
+                    <button id="theme-toggle" class="dropdown-item">
+                        <span data-i18n="theme_text">Theme</span> 
+                        <span id="theme-icon"><i data-lucide="moon" style="width: 16px; height: 16px;"></i></span>
+                    </button>
+                    <button id="lang-toggle" class="dropdown-item">
+                        <span data-i18n="lang_text">Language</span>
+                        <span id="lang-indicator">EN/NE</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="page-header" style="background: linear-gradient(180deg, hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.05) 0%, transparent 100%);">
+        <div class="container center">
+            <div class="badge-pill" style="margin-bottom: 1rem;"><i data-lucide="briefcase" style="width: 14px; height: 14px;"></i> FIND OPPORTUNITIES</div>
+            <h1 class="page-title" data-i18n="jobs_title">Explore Premium Projects</h1>
+            <p class="page-subtitle" style="margin: 0 auto; max-width: 600px;" data-i18n="jobs_subtitle">Connect with high-value clients searching for your exact skill set.</p>
+        </div>
+    </header>
+
+    <div class="jobs-layout">
+        <!-- Sidebar Filters -->
+        <aside class="filter-sidebar glass-card">
+            <div class="filter-group">
+                <h4><i data-lucide="filter" style="width: 16px; margin-right: 8px; vertical-align: middle;"></i> Filters</h4>
+            </div>
+
+            <div class="filter-group">
+                <h4>Career Tier</h4>
+                <label class="filter-option"><input type="checkbox" checked> Freelance Gig</label>
+                <label class="filter-option"><input type="checkbox" checked> Professional Internship</label>
+                <label class="filter-option"><input type="checkbox" checked> Global Job Role</label>
+            </div>
+
+            <div class="filter-group">
+                <h4>Capability Level</h4>
+                <label class="filter-option"><input type="checkbox"> Associate / Entry</label>
+                <label class="filter-option"><input type="checkbox" checked> Mid-Senior Pro</label>
+                <label class="filter-option"><input type="checkbox" checked> Executive / Elite</label>
+            </div>
+
+            <div class="filter-group">
+                <h4>Budget</h4>
+                <label class="filter-option"><input type="checkbox"> Less than $500</label>
+                <label class="filter-option"><input type="checkbox" checked> $500 - $1,000</label>
+                <label class="filter-option"><input type="checkbox" checked> $1k - $5k</label>
+                <label class="filter-option"><input type="checkbox"> $5k+</label>
+            </div>
+            
+            <button class="btn btn-outline" style="width: 100%; border-radius: var(--radius-sm);">Clear Filters</button>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="jobs-main">
+            <!-- Search & Sort Bar -->
+            <div class="glass-card" style="padding: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                <div style="display: flex; align-items: center; gap: 10px; width: 60%;">
+                    <i data-lucide="search" style="color: hsl(var(--h-text-muted), var(--s-text-muted), var(--l-text-muted));"></i>
+                    <input type="text" placeholder="Search by keywords, skills..." style="border: none; background: transparent; outline: none; width: 100%; color: hsl(var(--h-text), var(--s-text), var(--l-text)); font-size: 1rem;">
+                </div>
+                <div>
+                    <select style="background: hsla(var(--h-text), var(--s-text), var(--l-text), 0.05); border: none; padding: 0.5rem 1rem; border-radius: var(--radius-sm); color: inherit; outline: none;">
+                        <option>Sort by: Newest</option>
+                        <option>Sort by: Highest Budget</option>
+                        <option>Sort by: Relevance</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Dynamic Job Hub -->
+            <div id="jobs-container" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                <!-- Content injected by js/main.js -->
+            </div>
+
+
+            <button class="btn btn-outline" style="align-self: center; margin-top: 1rem;">Load More Jobs</button>
+        </main>
+    </div>
+
+    <footer>
+        <div class="footer-container">
+            <div class="footer-brand">
+                <a href="index.html" class="logo"><img src="images/logo.png" alt="FW Logo" style="height: 28px; filter: grayscale(1) brightness(100);"> Flexwork.</a>
+                <p>The premium destination for independent talent and innovative companies.</p>
+            </div>
+            <div class="footer-bottom">
+                <p data-i18n="footer_copy">&copy; 2026 Flexwork. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/i18n.js"></script>
+    <script src="js/main.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>

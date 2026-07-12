@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="title">Flexwork - Professional Messages</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+      (function() {
+        const theme = localStorage.getItem('flexwork_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        .msg-layout {
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            height: calc(100vh - 120px);
+            max-width: 1300px;
+            margin: 100px auto 20px;
+            padding: 0 2rem;
+            gap: 2rem;
+        }
+
+        .msg-sidebar {
+            display: flex;
+            flex-direction: column;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.1);
+        }
+
+        .chat-list-container {
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .chat-card {
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            cursor: pointer;
+            border-bottom: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.05);
+            transition: all var(--transition-fast);
+        }
+
+        .chat-card:hover {
+            background: hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.05);
+        }
+
+        .chat-card.active {
+            border-left: 4px solid hsl(var(--h-primary), var(--s-primary), var(--l-primary));
+            background: hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.08);
+        }
+
+        .chat-avatar {
+            width: 50px; height: 50px; border-radius: 50%;
+            background: linear-gradient(135deg, hsl(var(--h-primary), var(--s-primary), var(--l-primary)), hsl(340, 90%, 60%));
+            color: white; display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 1.2rem; flex-shrink: 0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .chat-info h4 { margin-bottom: 0.25rem; font-size: 1.05rem; }
+        .chat-info p { 
+            font-size: 0.85rem; 
+            color: hsl(var(--h-text-muted), var(--s-text-muted), var(--l-text-muted)); 
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px;
+        }
+        
+        .msg-main {
+            display: flex;
+            flex-direction: column;
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+        }
+
+        .msg-header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: hsla(var(--h-surface), var(--s-surface), var(--l-surface), 0.8);
+        }
+
+        .header-actions { display: flex; gap: 1rem; }
+        .header-actions button { background: transparent; border: none; color: hsl(var(--h-text-muted), var(--s-text-muted), var(--l-text-muted)); cursor: pointer; }
+        .header-actions button:hover { color: hsl(var(--h-primary), var(--s-primary), var(--l-primary)); }
+
+        .msg-body {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            background: hsla(var(--h-text), var(--s-text), var(--l-text), 0.01);
+        }
+
+        .bubble-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .bubble-wrapper.me { align-items: flex-end; }
+        .bubble-wrapper.them { align-items: flex-start; }
+
+        .bubble {
+            max-width: 70%;
+            padding: 1rem 1.5rem;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .bubble-me {
+            background: linear-gradient(135deg, hsl(var(--h-primary), var(--s-primary), var(--l-primary)), hsl(340, 90%, 60%));
+            color: white;
+            border-radius: var(--radius-lg);
+            border-bottom-right-radius: 4px;
+        }
+
+        .bubble-them {
+            background: hsla(var(--h-surface), var(--s-surface), var(--l-surface), 1);
+            color: hsl(var(--h-text), var(--s-text), var(--l-text));
+            border-radius: var(--radius-lg);
+            border-bottom-left-radius: 4px;
+            border: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.05);
+        }
+
+        .timestamp { font-size: 0.75rem; color: hsl(var(--h-text-muted), var(--s-text-muted), var(--l-text-muted)); }
+
+        .msg-input-area {
+            padding: 1.5rem 2rem;
+            border-top: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.1);
+            display: flex;
+            gap: 1rem;
+            background: hsla(var(--h-surface), var(--s-surface), var(--l-surface), 0.8);
+            align-items: center;
+        }
+
+        .msg-input-wrapper {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            background: hsla(var(--h-text), var(--s-text), var(--l-text), 0.04);
+            border: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.1);
+            border-radius: var(--radius-pill);
+            padding: 0.5rem 1.5rem;
+            transition: all var(--transition-fast);
+        }
+
+        .msg-input-wrapper:focus-within {
+            border-color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));
+            box-shadow: 0 0 0 3px hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.1);
+        }
+
+        .msg-input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            outline: none;
+            color: hsl(var(--h-text), var(--s-text), var(--l-text));
+            font-size: 1rem;
+        }
+
+        .msg-input-actions {
+            display: flex;
+            gap: 0.8rem;
+            color: hsl(var(--h-text-muted), var(--s-text-muted), var(--l-text-muted));
+        }
+        .msg-input-actions i { cursor: pointer; }
+        .msg-input-actions i:hover { color: hsl(var(--h-primary), var(--s-primary), var(--l-primary)); }
+
+        .msg-send {
+            width: 50px; height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, hsl(var(--h-primary), var(--s-primary), var(--l-primary)), hsl(340, 90%, 60%));
+            color: white;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .msg-send:hover { transform: scale(1.05); box-shadow: 0 10px 25px hsla(340, 90%, 60%, 0.4); }
+
+        @media (max-width: 900px) {
+            .msg-layout { grid-template-columns: 1fr; }
+            .msg-sidebar { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo" style="display: flex; align-items: center; gap: 8px;">
+                <img src="images/logo.png" alt="FW Logo" style="height: 38px; width: auto; object-fit: contain;"> Flexwork.
+            </a>
+            <div class="nav-links">
+                <a href="index.html" data-i18n="nav_home">Home</a>
+                <a href="jobs.html" data-i18n="nav_jobs">Find Work</a>
+                <a href="messages.html" class="active">Messages</a>
+                <a href="profile.html" data-i18n="nav_profile">Profile</a>
+            </div>
+            
+            <div class="nav-controls settings-wrapper" id="settings-wrapper">
+                <button id="settings-toggle" class="btn btn-icon"><i data-lucide="settings" style="width: 20px; height: 20px;"></i></button>
+                <div class="settings-dropdown">
+                    <button id="theme-toggle" class="dropdown-item">
+                        <span data-i18n="theme_text">Theme</span> 
+                        <span id="theme-icon"><i data-lucide="moon" style="width: 16px; height: 16px;"></i></span>
+                    </button>
+                    <button id="lang-toggle" class="dropdown-item">
+                        <span data-i18n="lang_text">Language</span>
+                        <span id="lang-indicator">EN/NE</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="msg-layout">
+        <!-- Sidebar -->
+        <aside class="msg-sidebar glass-card">
+            <div class="sidebar-header">
+                <h3 style="font-size: 1.5rem; margin-bottom: 1rem;">Messages</h3>
+                <div class="msg-input-wrapper" style="padding: 0.4rem 1rem;">
+                    <i data-lucide="search" style="width: 16px; margin-right: 8px; color: gray;"></i>
+                    <input type="text" placeholder="Search conversations..." style="border: none; background: transparent; outline: none; width: 100%;">
+                </div>
+            </div>
+            <div class="chat-list-container">
+                <!-- Chat 1 -->
+                <div class="chat-card active">
+                    <div class="chat-avatar">AC</div>
+                    <div class="chat-info">
+                        <h4>Acme Corp Design</h4>
+                        <p>When can you share the first draft?</p>
+                    </div>
+                </div>
+                <!-- Chat 2 -->
+                <div class="chat-card">
+                    <div class="chat-avatar" style="background: hsl(200, 100%, 60%);">JD</div>
+                    <div class="chat-info">
+                        <h4>Jonah Doe</h4>
+                        <p>Sounds perfect. Let's start Monday.</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="msg-main glass-card">
+            <div class="msg-header">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div class="chat-avatar" style="width: 44px; height: 44px;">AC</div>
+                    <div>
+                        <h3 id="current-chat-name" style="font-size: 1.2rem;">Acme Corp Design</h3>
+                        <p style="font-size: 0.85rem; color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));" id="current-chat-job">Job: Website UI Overhaul</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button><i data-lucide="phone"></i></button>
+                    <button><i data-lucide="video"></i></button>
+                    <button><i data-lucide="more-vertical"></i></button>
+                </div>
+            </div>
+
+            <div class="msg-body" id="chat-thread">
+                <div class="bubble-wrapper them">
+                    <div class="bubble bubble-them">
+                        Hi Michael! We loved your portfolio. Are you available to start the UI overhaul next week?
+                    </div>
+                    <span class="timestamp">10:42 AM</span>
+                </div>
+                
+                <div class="bubble-wrapper me">
+                    <div class="bubble bubble-me">
+                        Hello! Yes, I'm available. I'd love to chat more about the specific requirements and timeline.
+                    </div>
+                    <span class="timestamp">10:45 AM</span>
+                </div>
+
+                <div class="bubble-wrapper them">
+                    <div class="bubble bubble-them">
+                        Excellent. We're looking for a highly responsive, modern aesthetic. When can you share the first draft if we approve the milestone today?
+                    </div>
+                    <span class="timestamp">11:02 AM</span>
+                </div>
+            </div>
+
+            <div class="msg-input-area">
+                <button style="background: transparent; border: none; color: hsl(var(--h-text-muted), var(--s-text-muted), var(--l-text-muted)); cursor: pointer;">
+                    <i data-lucide="paperclip"></i>
+                </button>
+                <div class="msg-input-wrapper">
+                    <input type="text" class="msg-input" id="message-input" placeholder="Type your message here...">
+                    <div class="msg-input-actions">
+                        <i data-lucide="smile" style="width: 20px;"></i>
+                    </div>
+                </div>
+                <button class="msg-send" id="btn-send-msg" onclick="alert('Message Sent!')"><i data-lucide="send" style="width: 20px; transform: translateX(-2px);"></i></button>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/i18n.js"></script>
+    <script src="js/main.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>

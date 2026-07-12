@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flexwork - Site Administration</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+      (function() {
+        const theme = localStorage.getItem('flexwork_theme') || 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .admin-layout { display: grid; grid-template-columns: 280px 1fr 450px; min-height: 100vh; padding-top: 80px; }
+        .admin-sidebar { background: hsla(var(--h-surface), var(--s-surface), var(--l-surface), 0.8); border-right: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.1); padding: 2rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; backdrop-filter: blur(20px); position: sticky; top: 80px; height: calc(100vh - 80px); }
+        .admin-nav-item { padding: 0.85rem 1rem; border-radius: var(--radius-md); cursor: pointer; color: hsl(var(--h-text-muted), var(--s-text-muted), var(--l-text-muted)); font-weight: 600; transition: 0.2s; display: flex; align-items: center; gap: 10px; }
+        .admin-nav-item:hover, .admin-nav-item.active { background: hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.1); color: hsl(var(--h-primary), var(--s-primary), var(--l-primary)); }
+        .admin-content { padding: 3rem; overflow-y: auto; height: calc(100vh - 80px); }
+        .form-card { padding: 2.5rem; margin-bottom: 2rem; }
+        
+        /* Live Preview Styles */
+        .preview-panel { background: #f1f5f9; border-left: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.1); display: flex; flex-direction: column; height: calc(100vh - 80px); position: sticky; top: 80px; }
+        .preview-header { padding: 1rem; background: white; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+        .preview-iframe { flex: 1; border: none; width: 100%; }
+        [data-theme="dark"] .preview-panel { background: #0f172a; }
+        [data-theme="dark"] .preview-header { background: #1e293b; border-color: #334155; }
+        
+        .audit-log-item { padding: 1rem; border-bottom: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.05); font-size: 0.85rem; }
+        .audit-log-item:last-child { border-bottom: none; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+        <a href="#" onclick="window.handleLogout(); return false;" class="logo" style="display: flex; align-items: center; gap: 8px;">
+            <img src="images/logo.png" alt="FW Logo" style="height: 38px;"> Flexwork.
+        </a>
+            <div class="nav-links"></div>
+            <div class="nav-controls">
+                <button id="theme-toggle" class="btn btn-icon"><i data-lucide="moon" style="width: 20px;"></i></button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- PASSWORD GATE OVERLAY -->
+    <div id="password-gate" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: hsl(var(--h-bg), var(--s-bg), var(--l-bg)); z-index: 10000; display: flex; align-items: center; justify-content: center;">
+        <div class="glass-card" style="padding: 3rem; max-width: 400px; width: 90%; text-align: center;">
+            <div style="width: 80px; height: 80px; background: hsla(var(--h-primary), var(--s-primary), var(--l-primary), 0.1); color: hsl(var(--h-primary), var(--s-primary), var(--l-primary)); border-radius: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto 2rem;">
+                <i data-lucide="lock" style="width: 40px; height: 40px;"></i>
+            </div>
+            <h2 style="font-size: 1.8rem; font-weight: 800; margin-bottom: 1rem; letter-spacing: -1px;">Admin Authority</h2>
+            <p style="opacity: 0.6; margin-bottom: 2rem;">Please enter your specific access code to unlock platform design controls.</p>
+            <div class="form-group">
+                <input type="password" id="gate-pass" class="form-input" placeholder="••••••••" style="text-align: center; font-size: 1.5rem; letter-spacing: 4px; padding: 1rem; border-radius: 16px;">
+            </div>
+            <div id="gate-error" style="color: red; font-size: 0.85rem; margin-top: 10px; font-weight: 700; display: none;">Invalid Access Authority</div>
+            <button onclick="checkGatePass()" class="btn btn-primary" style="width: 100%; padding: 1.2rem; border-radius: 16px; font-weight: 800; margin-top: 1rem;">Unlock Terminal</button>
+        </div>
+    </div>
+
+    <div class="admin-layout">
+        <aside class="admin-sidebar">
+                <div class="admin-nav-item active" onclick="switchTab('dashboard', this)"><i data-lucide="layout-dashboard"></i> Analytics</div>
+                <div class="admin-nav-item" onclick="switchTab('appearance', this)"><i data-lucide="palette"></i> Design</div>
+                <div class="admin-nav-item" onclick="switchTab('cms', this)"><i data-lucide="edit-3"></i> Content CMS</div>
+                <div class="admin-nav-item" onclick="switchTab('users', this)"><i data-lucide="users"></i> User Authority</div>
+                <div class="admin-nav-item" onclick="switchTab('data', this)"><i data-lucide="database"></i> Data & Scripts</div>
+                <div class="admin-nav-item" onclick="switchTab('audit', this)"><i data-lucide="clipboard-list"></i> Audit Logs</div>
+                <div class="admin-nav-item" onclick="switchTab('system', this)"><i data-lucide="shield"></i> Security</div>
+        </aside>
+
+        <main class="admin-content">
+            <!-- 1. DASHBOARD / ANALYTICS -->
+            <div id="dashboard-tab" class="tab-content active">
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-bottom: 2rem;">
+                    <div class="glass-card stat-card" style="padding: 1.5rem;">
+                        <div class="stat-value" id="ana-total-users" style="font-size: 2rem; font-weight: 900;">--</div>
+                        <div class="stat-label">Total Platform Members</div>
+                    </div>
+                    <div class="glass-card stat-card" style="padding: 1.5rem;">
+                        <div class="stat-value" id="ana-active-jobs" style="font-size: 2rem; font-weight: 900;">--</div>
+                        <div class="stat-label">Active Missions</div>
+                    </div>
+                    <div class="glass-card stat-card" style="padding: 1.5rem;">
+                        <div class="stat-value" id="ana-revenue" style="font-size: 2rem; font-weight: 900; color: #22c55e;">--</div>
+                        <div class="stat-label">Platform Gross Revenue</div>
+                    </div>
+                    <div class="glass-card stat-card" style="padding: 1.5rem;">
+                        <div class="stat-value" id="ana-growth" style="font-size: 2rem; font-weight: 900;">--</div>
+                        <div class="stat-label">Verified Authority Tiers</div>
+                    </div>
+                </div>
+
+                <div class="glass-card" style="padding: 2.5rem; margin-bottom: 2rem;">
+                    <h2 style="font-size: 1.5rem; margin-bottom: 1rem;">Platform Growth Distribution</h2>
+                    <div style="height: 10px; background: hsla(var(--h-text), var(--s-text), var(--l-text), 0.05); border-radius: 5px; overflow: hidden; display: flex; margin-bottom: 1rem;">
+                        <div id="bar-workers" style="height: 100%; background: hsl(var(--h-primary), var(--s-primary), var(--l-primary)); width: 0%;"></div>
+                        <div id="bar-companies" style="height: 100%; background: #3b82f6; width: 0%;"></div>
+                        <div id="bar-admins" style="height: 100%; background: #ef4444; width: 0%;"></div>
+                    </div>
+                    <div style="display: flex; gap: 2rem; font-size: 0.8rem; font-weight: 800; opacity: 0.7;">
+                        <span style="display: flex; align-items: center; gap: 6px;"><div style="width: 10px; height: 10px; border-radius: 50%; background: hsl(var(--h-primary), var(--s-primary), var(--l-primary));"></div> Talent (Workers)</span>
+                        <span style="display: flex; align-items: center; gap: 6px;"><div style="width: 10px; height: 10px; border-radius: 50%; background: #3b82f6;"></div> Hosts (Companies)</span>
+                        <span style="display: flex; align-items: center; gap: 6px;"><div style="width: 10px; height: 10px; border-radius: 50%; background: #ef4444;"></div> Authority (Staff)</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. APPEARANCE / DESIGN -->
+            <div id="appearance-tab" class="tab-content" style="display: none;">
+                <!-- BRANDING & CORE -->
+                <div class="glass-card form-card">
+                    <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;">
+                        <i data-lucide="image" style="color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));"></i> Branding & Identity
+                    </h2>
+                    <div class="form-group">
+                        <label class="form-label">Site Logo URL</label>
+                        <input type="text" id="site-logo-input" class="form-input" placeholder="images/logo.png">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Website Name</label>
+                        <input type="text" id="site-name-input" class="form-input" value="Flexwork">
+                    </div>
+                    <button class="btn btn-primary" onclick="updateBranding()">Update Branding</button>
+                </div>
+
+                <!-- APPEARANCE (STYLES) -->
+                <div class="glass-card form-card">
+                    <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;">
+                        <i data-lucide="palette" style="color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));"></i> Visual Identity (Primary Color)
+                    </h2>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                        <div>
+                            <div class="form-group">
+                                <label class="form-label">Primary Hue: <span id="hue-val">22</span>°</label>
+                                <input type="range" id="hue-input" min="0" max="360" value="22" class="form-input" style="padding: 0;" oninput="updateLiveStyle()">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Saturation: <span id="sat-val">90</span>%</label>
+                                <input type="range" id="sat-input" min="0" max="100" value="90" class="form-input" style="padding: 0;" oninput="updateLiveStyle()">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Lightness: <span id="light-val">55</span>%</label>
+                                <input type="range" id="light-input" min="0" max="100" value="55" class="form-input" style="padding: 0;" oninput="updateLiveStyle()">
+                            </div>
+                        </div>
+                        <div style="display: flex; flex-direction: column; justify-content: center; align-items: center; background: hsla(var(--h-text), var(--s-text), var(--l-text), 0.03); border-radius: 12px; padding: 2rem;">
+                            <div id="preview-box" style="width: 80px; height: 80px; background: hsl(var(--h-primary), var(--s-primary), var(--l-primary)); border-radius: 20px; box-shadow: var(--shadow-glow); margin-bottom: 1rem;"></div>
+                            <div style="font-weight: 800; font-size: 0.8rem; text-transform: uppercase;">Color Preview</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveAppearance()" style="margin-top: 1rem;">Save Global Styles</button>
+                </div>
+            </div>
+
+            <!-- 3. CONTENT CMS -->
+            <div id="cms-tab" class="tab-content" style="display: none;">
+                <!-- HOMEPAGE CMS -->
+                <div class="glass-card form-card">
+                    <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;">
+                        <i data-lucide="layout" style="color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));"></i> Homepage Content
+                    </h2>
+                    <div class="form-group">
+                        <label class="form-label">Hero Main Title (HTML Supported)</label>
+                        <textarea id="hero-title-input" class="form-input" style="height: 80px;"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Hero Subtext</label>
+                        <textarea id="hero-desc-input" class="form-input" style="height: 100px;"></textarea>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Search Placeholder</label>
+                            <input type="text" id="hero-search-input-field" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Search Button Text</label>
+                            <input type="text" id="hero-btn-input" class="form-input">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveHomepageContent()">Update Homepage</button>
+                </div>
+
+                <!-- PLATFORM STATISTICS -->
+                <div class="glass-card form-card">
+                    <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;">
+                        <i data-lucide="bar-chart-2" style="color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));"></i> Hero Statistics
+                    </h2>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Active Jobs Stat</label>
+                            <input type="text" id="stat-jobs-input" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Verified Users Stat</label>
+                            <input type="text" id="stat-users-input" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Rating Stat</label>
+                            <input type="text" id="stat-rating-input" class="form-input">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveStats()">Update Stats</button>
+                </div>
+
+                <!-- NAVIGATION & FOOTER -->
+                <div class="glass-card form-card">
+                    <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;">
+                        <i data-lucide="globe" style="color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));"></i> Navigation & Footer
+                    </h2>
+                    <div class="form-group">
+                        <label class="form-label">Navbar Links (Format: Title | URL - One per line)</label>
+                        <textarea id="nav-links-input" class="form-input" style="height: 120px;"></textarea>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Twitter URL</label>
+                            <input type="text" id="social-twitter" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">LinkedIn URL</label>
+                            <input type="text" id="social-linkedin" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">GitHub URL</label>
+                            <input type="text" id="social-github" class="form-input">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Footer Brand Description</label>
+                        <textarea id="footer-desc-input" class="form-input" style="height: 60px;"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Footer Quick Links (Format: Group Name | Link1:URL, Link2:URL)</label>
+                        <textarea id="footer-links-input" class="form-input" style="height: 100px;"></textarea>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveGlobalComponents()">Update Global Sections</button>
+                </div>
+
+                <!-- LANGUAGE & TRANSLATIONS -->
+                <div class="glass-card form-card">
+                    <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;">
+                        <i data-lucide="languages" style="color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));"></i> Language Overrides
+                    </h2>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                        <div class="form-group">
+                            <label class="form-label">English (JSON)</label>
+                            <textarea id="trans-en-input" class="form-input" style="height: 150px; font-family: monospace; font-size: 0.8rem;"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Nepali (JSON)</label>
+                            <textarea id="trans-ne-input" class="form-input" style="height: 150px; font-family: monospace; font-size: 0.8rem;"></textarea>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveTranslations()">Save Translations</button>
+                </div>
+            </div>
+
+            <!-- 4. DATA & SCRIPTS -->
+            <div id="data-tab" class="tab-content" style="display: none;">
+                <div class="glass-card form-card">
+                    <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;">
+                        <i data-lucide="database" style="color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));"></i> Platform Data Portability
+                    </h2>
+                    <p style="opacity: 0.5; font-size: 0.9rem; margin-bottom: 2rem;">Export all user accounts, jobs, and settings into a single JSON snapshot.</p>
+                    <div style="display: flex; gap: 1rem;">
+                        <button class="btn btn-primary" onclick="exportDatabase()"><i data-lucide="download" style="width: 18px; display: inline;"></i> Export Database (.JSON)</button>
+                        <button class="btn btn-outline" onclick="document.getElementById('import-input').click()"><i data-lucide="upload" style="width: 18px; display: inline;"></i> Import Snapshot</button>
+                        <input type="file" id="import-input" style="display: none;" onchange="importDatabase(this)">
+                    </div>
+                </div>
+
+                <div class="glass-card form-card">
+                    <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;">
+                        <i data-lucide="code" style="color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));"></i> Custom Script Injection
+                    </h2>
+                    <div class="form-group">
+                        <label class="form-label">Global JavaScript (Injects into all pages)</label>
+                        <textarea id="custom-js-input" class="form-input" style="height: 150px; font-family: monospace; font-size: 0.8rem;"></textarea>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveCustomScripts()">Apply Scripts</button>
+                </div>
+            </div>
+
+            <!-- 6. USER AUTHORITY -->
+            <div id="users-tab" class="tab-content" style="display: none;">
+                <div class="glass-card form-card">
+                    <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;">
+                        <i data-lucide="users" style="color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));"></i> User Authority Management
+                    </h2>
+                    <div style="overflow-x: auto;">
+                        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                            <thead>
+                                <tr style="border-bottom: 2px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.1);">
+                                    <th style="padding: 1rem;">Member</th>
+                                    <th style="padding: 1rem;">Authority</th>
+                                    <th style="padding: 1rem;">Status</th>
+                                    <th style="padding: 1rem;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-users-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. AUDIT LOGS -->
+            <div id="audit-tab" class="tab-content" style="display: none;">
+                <div class="glass-card form-card">
+                    <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 10px;">
+                        <i data-lucide="clipboard-list" style="color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));"></i> System Audit Logs
+                    </h2>
+                    <div id="audit-log-container" style="background: hsla(var(--h-text), var(--s-text), var(--l-text), 0.02); border-radius: 12px; max-height: 500px; overflow-y: auto;">
+                        <!-- Logs inject here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. SECURITY & SYSTEM -->
+            <div id="system-tab" class="tab-content" style="display: none;">
+                <div class="glass-card form-card" style="border-left: 4px solid #ef4444;">
+                    <h2 style="font-size: 1.5rem; margin-bottom: 1.5rem; color: #ef4444;">Emergency System Control</h2>
+                    <div class="form-group">
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem; background: hsla(0, 0%, 50%, 0.05); border-radius: 12px;">
+                            <div>
+                                <strong style="display: block;">Maintenance Mode</strong>
+                                <span style="font-size: 0.85rem; opacity: 0.7;">Restricts public access to the platform.</span>
+                            </div>
+                            <input type="checkbox" id="maintenance-toggle" onchange="toggleMaintenance()" style="width: 24px; height: 24px; cursor: pointer;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card form-card">
+                    <h2 style="font-size: 1.5rem; margin-bottom: 1rem;">System Health Monitor</h2>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div style="padding: 1.5rem; background: hsla(140, 70%, 50%, 0.05); border-radius: 12px; border: 1px solid hsla(140, 70%, 50%, 0.1);">
+                            <div style="font-size: 0.75rem; font-weight: 800; opacity: 0.5; text-transform: uppercase;">Uptime</div>
+                            <div style="font-size: 1.5rem; font-weight: 900; color: #10b981;">99.99%</div>
+                        </div>
+                        <div style="padding: 1.5rem; background: hsla(200, 70%, 50%, 0.05); border-radius: 12px; border: 1px solid hsla(200, 70%, 50%, 0.1);">
+                            <div style="font-size: 0.75rem; font-weight: 800; opacity: 0.5; text-transform: uppercase;">Latency</div>
+                            <div style="font-size: 1.5rem; font-weight: 900; color: #3b82f6;">24ms</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <aside class="preview-panel">
+            <div class="preview-header">
+                <span>Live Site Preview</span>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-icon" style="width: 28px; height: 28px;" onclick="refreshPreview()"><i data-lucide="refresh-cw" style="width: 14px;"></i></button>
+                    <button class="btn btn-icon" style="width: 28px; height: 28px;" onclick="window.open('index.html', '_blank')"><i data-lucide="external-link" style="width: 14px;"></i></button>
+                </div>
+            </div>
+            <iframe id="live-preview" src="index.html" class="preview-iframe"></iframe>
+        </aside>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        if(window.lucide) lucide.createIcons();
+
+        const settings = JSON.parse(localStorage.getItem('flexwork_settings')) || {
+            siteName: "Flexwork - Premium Freelance Platform",
+            siteLogo: "images/logo.png",
+            primaryHue: 22,
+            primarySat: 90,
+            primaryLight: 55,
+            customJS: "",
+            maintenance: false
+        };
+
+        function renderAllAdminSections() {
+            renderAdminUsers();
+            renderAdminJobs();
+            renderAdminOrders();
+            renderAdminCategories();
+            renderAdminMessages();
+        }
+
+        function renderAdminUsers() {
+            const users = JSON.parse(localStorage.getItem('flexwork_users')) || [];
+            const tbody = document.getElementById('admin-users-tbody');
+            if(!tbody) return;
+            tbody.innerHTML = '';
+            users.forEach(u => {
+                const isBlocked = u.status === 'blocked';
+                tbody.innerHTML += `
+                    <tr style="border-bottom: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.05);">
+                        <td style="padding: 1rem;">
+                            <strong>${u.name}</strong><br>
+                            <span style="font-size: 0.85rem; opacity: 0.6;">${u.email}</span>
+                        </td>
+                        <td style="padding: 1rem; text-transform: uppercase; font-size: 0.85rem; font-weight: 800;">${u.role}</td>
+                        <td style="padding: 1rem;">
+                            <span style="padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; background: ${isBlocked ? 'hsla(0,100%,50%,0.1)' : 'hsla(140,100%,50%,0.1)'}; color: ${isBlocked ? 'hsl(0,100%,40%)' : 'hsl(140,100%,40%)'};">
+                                ${isBlocked ? 'BLOCKED' : u.status.toUpperCase()}
+                            </span>
+                        </td>
+                        <td style="padding: 1rem; text-align: right;">
+                            <button class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.75rem; border-color: ${isBlocked ? '#22c55e' : '#ef4444'}; color: ${isBlocked ? '#22c55e' : '#ef4444'};" onclick="toggleUserStatus(${u.id})">
+                                ${isBlocked ? 'UNBLOCK' : 'SUSPEND'}
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+
+
+        function renderAdminJobs() {
+            const jobs = JSON.parse(localStorage.getItem('flexwork_jobs')) || [];
+            const tbody = document.getElementById('admin-jobs-tbody');
+            if(!tbody) return;
+            tbody.innerHTML = '';
+            jobs.forEach(j => {
+                tbody.innerHTML += `
+                    <tr style="border-bottom: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.05);">
+                        <td style="padding: 1rem;">
+                            <strong>${j.title}</strong><br>
+                            <span style="font-size: 0.85rem; opacity: 0.6;">by ${j.company}</span>
+                        </td>
+                        <td style="padding: 1rem; text-transform: uppercase; font-size: 0.85rem; font-weight: 800;">${j.category}</td>
+                        <td style="padding: 1rem;">
+                            <span style="padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; background: hsla(200,100%,50%,0.1); color: hsl(200,100%,40%);">ACTIVE</span>
+                        </td>
+                        <td style="padding: 1rem; text-align: right;">
+                            <button class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; border-radius: 8px; color: red; border-color: red;" onclick="deleteAdminJob('${j.id}')">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        window.deleteAdminJob = function(id) {
+            if(confirm('Delete this job completely?')) {
+                let jobs = JSON.parse(localStorage.getItem('flexwork_jobs')) || [];
+                jobs = jobs.filter(j => String(j.id) !== String(id));
+                localStorage.setItem('flexwork_jobs', JSON.stringify(jobs));
+                window.showToast('Job Deleted');
+                renderAdminJobs();
+            }
+        };
+
+        function renderAdminOrders() {
+            let orders = JSON.parse(localStorage.getItem('flexwork_orders')) || [
+                { id: 'TRX-1029', from: 'john@example.com', to: 'worker@example.com', amount: 150, status: 'completed' },
+                { id: 'TRX-1030', from: 'alice@company.com', to: 'dev@example.com', amount: 450, status: 'pending' },
+                { id: 'TRX-1031', from: 'bob@startup.io', to: 'designer@example.com', amount: 80, status: 'refunded' }
+            ];
+            const tbody = document.getElementById('admin-orders-tbody');
+            if(!tbody) return;
+            tbody.innerHTML = '';
+            if (orders.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="padding: 2rem; text-align: center; opacity: 0.5;">No recent transactions.</td></tr>`;
+                return;
+            }
+            orders.forEach(o => {
+                let statusColor = o.status === 'completed' ? '140,100%,40%' : (o.status === 'pending' ? '40,100%,50%' : '0,100%,50%');
+                let statusBg = o.status === 'completed' ? '140,100%,50%,0.1' : (o.status === 'pending' ? '40,100%,50%,0.1' : '0,100%,50%,0.1');
+                tbody.innerHTML += `
+                    <tr style="border-bottom: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.05);">
+                        <td style="padding: 1rem; font-family: monospace;">${o.id}</td>
+                        <td style="padding: 1rem; font-size: 0.85rem;">
+                            <strong>From:</strong> ${o.from}<br>
+                            <strong>To:</strong> ${o.to}
+                        </td>
+                        <td style="padding: 1rem; font-weight: 800;">$${o.amount}</td>
+                        <td style="padding: 1rem;">
+                            <span style="padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; background: hsla(${statusBg}); color: hsl(${statusColor}); text-transform: uppercase;">${o.status}</span>
+                        </td>
+                        <td style="padding: 1rem; text-align: right;">
+                            <button class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; border-radius: 8px;">View</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function renderAdminCategories() {
+            let categories = JSON.parse(localStorage.getItem('flexwork_categories')) || [
+                { name: 'Web Development', slug: 'web-development', count: 12 },
+                { name: 'Graphic Design', slug: 'graphic-design', count: 8 },
+                { name: 'Digital Marketing', slug: 'digital-marketing', count: 5 }
+            ];
+            const tbody = document.getElementById('admin-categories-tbody');
+            if(!tbody) return;
+            tbody.innerHTML = '';
+            if (categories.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="padding: 2rem; text-align: center; opacity: 0.5;">No categories found.</td></tr>`;
+                return;
+            }
+            categories.forEach(c => {
+                tbody.innerHTML += `
+                    <tr style="border-bottom: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.05);">
+                        <td style="padding: 1rem; font-weight: 800;">${c.name}</td>
+                        <td style="padding: 1rem; opacity: 0.6;">${c.slug}</td>
+                        <td style="padding: 1rem;">${c.count}</td>
+                        <td style="padding: 1rem; text-align: right;">
+                            <button class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; border-radius: 8px; color: red; border-color: red;" onclick="deleteAdminCategory('${c.slug}')">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        window.addAdminCategory = function() {
+            const name = prompt('Enter new category name:');
+            if(name) {
+                let categories = JSON.parse(localStorage.getItem('flexwork_categories')) || [
+                    { name: 'Web Development', slug: 'web-development', count: 12 },
+                    { name: 'Graphic Design', slug: 'graphic-design', count: 8 },
+                    { name: 'Digital Marketing', slug: 'digital-marketing', count: 5 }
+                ];
+                categories.push({ name: name, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''), count: 0 });
+                localStorage.setItem('flexwork_categories', JSON.stringify(categories));
+                addAuditLog(`Category Added: ${name}`);
+                renderAdminCategories();
+            }
+        };
+
+        window.deleteAdminCategory = function(slug) {
+            if(confirm('Delete this category?')) {
+                let categories = JSON.parse(localStorage.getItem('flexwork_categories')) || [
+                    { name: 'Web Development', slug: 'web-development', count: 12 },
+                    { name: 'Graphic Design', slug: 'graphic-design', count: 8 },
+                    { name: 'Digital Marketing', slug: 'digital-marketing', count: 5 }
+                ];
+                categories = categories.filter(c => c.slug !== slug);
+                localStorage.setItem('flexwork_categories', JSON.stringify(categories));
+                addAuditLog(`Category Deleted: ${slug}`);
+                renderAdminCategories();
+            }
+        };
+
+        function renderAdminMessages() {
+            let messages = JSON.parse(localStorage.getItem('flexwork_messages')) || [
+                { id: 'TKT-001', user: 'user1@example.com', subject: 'Cannot verify account', status: 'open' },
+                { id: 'TKT-002', user: 'client@company.com', subject: 'Payment failed', status: 'resolved' }
+            ];
+            const tbody = document.getElementById('admin-messages-tbody');
+            if(!tbody) return;
+            tbody.innerHTML = '';
+            if (messages.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="padding: 2rem; text-align: center; opacity: 0.5;">No active support tickets or reports.</td></tr>`;
+                return;
+            }
+            messages.forEach(m => {
+                let statusColor = m.status === 'resolved' ? '140,100%,40%' : '0,100%,50%';
+                let statusBg = m.status === 'resolved' ? '140,100%,50%,0.1' : '0,100%,50%,0.1';
+                tbody.innerHTML += `
+                    <tr style="border-bottom: 1px solid hsla(var(--h-text), var(--s-text), var(--l-text), 0.05);">
+                        <td style="padding: 1rem; font-family: monospace;">${m.id}</td>
+                        <td style="padding: 1rem;">${m.user}</td>
+                        <td style="padding: 1rem;">${m.subject}</td>
+                        <td style="padding: 1rem;">
+                            <span style="padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 800; background: hsla(${statusBg}); color: hsl(${statusColor}); text-transform: uppercase;">${m.status}</span>
+                        </td>
+                        <td style="padding: 1rem; text-align: right;">
+                            <button class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; border-radius: 8px;" onclick="resolveMessage('${m.id}')">Toggle Status</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        window.resolveMessage = function(id) {
+            let messages = JSON.parse(localStorage.getItem('flexwork_messages')) || [
+                { id: 'TKT-001', user: 'user1@example.com', subject: 'Cannot verify account', status: 'open' },
+                { id: 'TKT-002', user: 'client@company.com', subject: 'Payment failed', status: 'resolved' }
+            ];
+            const idx = messages.findIndex(m => m.id === id);
+            if(idx > -1) {
+                messages[idx].status = messages[idx].status === 'open' ? 'resolved' : 'open';
+                localStorage.setItem('flexwork_messages', JSON.stringify(messages));
+                addAuditLog(`Message Status Updated: ${id}`);
+                renderAdminMessages();
+            }
+        };
+
+        function initSettings() {
+            // Branding
+            document.getElementById('site-name-input').value = settings.siteName;
+            document.getElementById('site-logo-input').value = settings.siteLogo || "images/logo.png";
+            
+            // Appearance
+            document.getElementById('hue-input').value = settings.primaryHue;
+            document.getElementById('sat-input').value = settings.primarySat;
+            document.getElementById('light-input').value = settings.primaryLight;
+            updateLiveStyle();
+
+            // Content
+            document.getElementById('hero-title-input').value = settings.heroTitle || "";
+            document.getElementById('hero-desc-input').value = settings.heroDesc || "";
+            document.getElementById('hero-search-input-field').value = settings.heroSearchPlaceholder || "";
+            document.getElementById('hero-btn-input').value = settings.heroBtnText || "";
+
+            // Stats
+            document.getElementById('stat-jobs-input').value = settings.stats?.jobs || "";
+            document.getElementById('stat-users-input').value = settings.stats?.users || "";
+            document.getElementById('stat-rating-input').value = settings.stats?.rating || "";
+
+            // Global Components
+            document.getElementById('nav-links-input').value = (settings.navLinks || []).map(l => `${l.title} | ${l.url}`).join('\n');
+            document.getElementById('social-twitter').value = settings.socialTwitter || "#";
+            document.getElementById('social-linkedin').value = settings.socialLinkedIn || "#";
+            document.getElementById('social-github').value = settings.socialGitHub || "#";
+            document.getElementById('footer-desc-input').value = settings.footerDesc || "";
+            document.getElementById('footer-links-input').value = (settings.footerLinks || []).map(g => `${g.group} | ${g.links.map(l => `${l.text}:${l.url}`).join(', ')}`).join('\n');
+
+            // Translations
+            const trans = JSON.parse(localStorage.getItem('flexwork_translations_overrides')) || { en: {}, ne: {} };
+            document.getElementById('trans-en-input').value = JSON.stringify(trans.en || {}, null, 4);
+            document.getElementById('trans-ne-input').value = JSON.stringify(trans.ne || {}, null, 4);
+
+            // Custom Scripts
+            document.getElementById('custom-js-input').value = settings.customJS || "";
+
+            // System
+            document.getElementById('maintenance-toggle').checked = settings.maintenance === true;
+
+            initAnalytics();
+        }
+
+        function initAnalytics() {
+            const allUsers = JSON.parse(localStorage.getItem('flexwork_users')) || [];
+            const allJobs = JSON.parse(localStorage.getItem('flexwork_jobs')) || [];
+            
+            if (document.getElementById('ana-total-users')) document.getElementById('ana-total-users').textContent = allUsers.length;
+            if (document.getElementById('ana-active-jobs')) document.getElementById('ana-active-jobs').textContent = allJobs.length;
+            
+            const revenue = allUsers.reduce((sum, u) => sum + (u.earnings || 0), 0);
+            if (document.getElementById('ana-revenue')) document.getElementById('ana-revenue').textContent = '$' + revenue.toLocaleString();
+            
+            const verified = allUsers.filter(u => u.status === 'verified').length;
+            if (document.getElementById('ana-growth')) document.getElementById('ana-growth').textContent = verified;
+
+            // Distribution Bar
+            const workers = allUsers.filter(u => u.role === 'worker').length;
+            const companies = allUsers.filter(u => u.role === 'company').length;
+            const admins = allUsers.filter(u => u.role === 'admin' || u.role === 'manager').length;
+            const total = allUsers.length || 1;
+
+            if (document.getElementById('bar-workers')) document.getElementById('bar-workers').style.width = (workers / total * 100) + '%';
+            if (document.getElementById('bar-companies')) document.getElementById('bar-companies').style.width = (companies / total * 100) + '%';
+            if (document.getElementById('bar-admins')) document.getElementById('bar-admins').style.width = (admins / total * 100) + '%';
+        }
+
+        window.switchTab = function(tab, el) {
+            document.querySelectorAll('.tab-content').forEach(c => {
+                c.style.display = 'none';
+                c.classList.remove('active');
+            });
+            const target = document.getElementById(tab + '-tab');
+            if(target) {
+                target.style.display = 'block';
+                target.classList.add('active');
+            }
+            document.querySelectorAll('.admin-nav-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+            if (tab === 'dashboard') initAnalytics();
+            if (tab === 'audit') renderAuditLogs();
+            if (tab === 'users') renderAdminUsers();
+            if(window.lucide) lucide.createIcons();
+        };
+
+        window.addAuditLog = function(action) {
+            const logs = JSON.parse(localStorage.getItem('flexwork_audit_logs')) || [];
+            logs.unshift({
+                id: Date.now(),
+                action,
+                timestamp: new Date().toLocaleString(),
+                admin: currentUser?.name || 'SuperAdmin'
+            });
+            localStorage.setItem('flexwork_audit_logs', JSON.stringify(logs.slice(0, 50))); // Keep last 50
+            renderAuditLogs();
+        };
+
+        function renderAuditLogs() {
+            const logs = JSON.parse(localStorage.getItem('flexwork_audit_logs')) || [];
+            const container = document.getElementById('audit-log-container');
+            if(!container) return;
+            container.innerHTML = logs.map(l => `
+                <div style="padding: 1rem; border-bottom: 1px solid rgba(0,0,0,0.05);">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                        <span style="font-weight: 800; color: hsl(var(--h-primary), var(--s-primary), var(--l-primary));">${l.action}</span>
+                        <span style="opacity: 0.5; font-size: 0.75rem;">${l.timestamp}</span>
+                    </div>
+                    <div style="font-size: 0.75rem; opacity: 0.6;">Admin: ${l.admin}</div>
+                </div>
+            `).join('') || '<div style="padding: 2rem; text-align: center; opacity: 0.5;">No audit logs yet.</div>';
+        }
+
+        window.refreshPreview = function() {
+            const frame = document.getElementById('live-preview');
+            if(frame) frame.src = 'index.html?t=' + Date.now();
+        };
+
+        window.saveSettings = function() {
+            localStorage.setItem('flexwork_settings', JSON.stringify(settings));
+            refreshPreview();
+            addAuditLog('System Settings Updated');
+        };
+
+        window.saveAppearance = function() {
+            settings.primaryHue = document.getElementById('hue-input').value;
+            settings.primarySat = document.getElementById('sat-input').value;
+            settings.primaryLight = document.getElementById('light-input').value;
+            saveSettings();
+            window.showToast('Global Styles Optimized! ✨');
+        };
+
+        window.saveBranding = function() {
+            settings.siteName = document.getElementById('site-name-input').value;
+            settings.siteLogo = document.getElementById('site-logo-input').value;
+            saveSettings();
+            window.showToast('Brand Identity Updated! 🏷️');
+        };
+
+        window.saveCMS = function() {
+            settings.heroTitle = document.getElementById('hero-title-input').value;
+            settings.heroDesc = document.getElementById('hero-desc-input').value;
+            settings.heroSearchPlaceholder = document.getElementById('hero-search-input-field').value;
+            settings.heroBtnText = document.getElementById('hero-btn-input').value;
+            
+            settings.stats = {
+                jobs: document.getElementById('stat-jobs-input').value,
+                users: document.getElementById('stat-users-input').value,
+                rating: document.getElementById('stat-rating-input').value
+            };
+            
+            const navText = document.getElementById('nav-links-input').value;
+            settings.navLinks = navText.split('\n').filter(l => l.includes('|')).map(l => {
+                const [title, url] = l.split('|').map(p => p.trim());
+                return { title, url };
+            });
+
+            settings.socialTwitter = document.getElementById('social-twitter').value;
+            settings.socialLinkedIn = document.getElementById('social-linkedin').value;
+            settings.socialGitHub = document.getElementById('social-github').value;
+            settings.footerDesc = document.getElementById('footer-desc-input').value;
+
+            const footerText = document.getElementById('footer-links-input').value;
+            settings.footerLinks = footerText.split('\n').filter(l => l.includes('|')).map(l => {
+                const [group, linkStr] = l.split('|').map(p => p.trim());
+                const links = linkStr.split(',').map(ls => {
+                    const [text, url] = ls.split(':').map(p => p.trim());
+                    return { text, url };
+                });
+                return { group, links };
+            });
+
+            saveSettings();
+            window.showToast('CMS Content Synchronized! 📝');
+        };
+
+        window.saveTranslations = function() {
+            try {
+                const en = JSON.parse(document.getElementById('trans-en-input').value);
+                const ne = JSON.parse(document.getElementById('trans-ne-input').value);
+                localStorage.setItem('flexwork_translations_overrides', JSON.stringify({ en, ne }));
+                addAuditLog('Language Translations Overridden');
+                window.showToast('Linguistic Overrides Applied! 🌐');
+                refreshPreview();
+            } catch (err) {
+                alert('Invalid JSON format in translations.');
+            }
+        };
+
+        window.toggleMaintenance = function() {
+            settings.maintenance = document.getElementById('maintenance-toggle').checked;
+            saveSettings();
+            addAuditLog(settings.maintenance ? 'Emergency Maintenance ENABLED' : 'Emergency Maintenance DISABLED');
+            window.showToast(settings.maintenance ? 'Site locked for Maintenance 🔒' : 'Site back Online! 🔓');
+        };
+
+        window.toggleUserStatus = function(userId) {
+            const users = JSON.parse(localStorage.getItem('flexwork_users')) || [];
+            const idx = users.findIndex(u => String(u.id) === String(userId));
+            if (idx !== -1) {
+                const newStatus = users[idx].status === 'blocked' ? 'verified' : 'blocked';
+                users[idx].status = newStatus;
+                localStorage.setItem('flexwork_users', JSON.stringify(users));
+                renderAdminUsers();
+                addAuditLog(`User Status Change: ${users[idx].name} -> ${newStatus.toUpperCase()}`);
+                window.showToast(`User ${users[idx].name} is now ${newStatus.toUpperCase()}`);
+            }
+        };
+
+        window.exportDatabase = function() {
+            const data = {
+                settings: JSON.parse(localStorage.getItem('flexwork_settings')),
+                users: JSON.parse(localStorage.getItem('flexwork_users')),
+                jobs: JSON.parse(localStorage.getItem('flexwork_jobs')),
+                translations: JSON.parse(localStorage.getItem('flexwork_translations_overrides')),
+                timestamp: new Date().toISOString()
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `flexwork_backup_${Date.now()}.json`;
+            a.click();
+        };
+
+        window.importDatabase = function(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (confirm('WARNING: This will OVERWRITE your current database. Proceed?')) {
+                        if (data.settings) localStorage.setItem('flexwork_settings', JSON.stringify(data.settings));
+                        if (data.users) localStorage.setItem('flexwork_users', JSON.stringify(data.users));
+                        if (data.jobs) localStorage.setItem('flexwork_jobs', JSON.stringify(data.jobs));
+                        if (data.translations) localStorage.setItem('flexwork_translations_overrides', JSON.stringify(data.translations));
+                        window.location.reload();
+                    }
+                } catch (err) {
+                    alert('Invalid backup file format.');
+                }
+            };
+            reader.readAsText(file);
+        };
+
+        window.saveCustomScripts = function() {
+            settings.customJS = document.getElementById('custom-js-input').value;
+            saveSettings();
+            window.showToast('Custom Scripts Applied! 🚀');
+        };
+
+        window.showToast = function(message, type = 'success') {
+            let container = document.getElementById('toast-container');
+            if (!container) {
+                container = document.createElement('div');
+                container.id = 'toast-container';
+                document.body.appendChild(container);
+            }
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        };
+
+        // Password gate
+        window.checkGatePass = function() {
+            const pass = document.getElementById('gate-pass').value;
+            if (pass === 'bisnaya#') {
+                document.getElementById('password-gate').style.display = 'none';
+                document.querySelector('.admin-layout').style.display = 'grid';
+                renderAllAdminSections();
+                if(window.lucide) lucide.createIcons();
+            } else {
+                document.getElementById('gate-error').style.display = 'block';
+                document.getElementById('gate-pass').value = '';
+            }
+        };
+        document.getElementById('gate-pass').addEventListener('keydown', e => { if (e.key === 'Enter') checkGatePass(); });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelector('.admin-layout').style.display = 'none';
+            initSettings();
+        });
+    </script>
+</body>
+</html>
